@@ -1,0 +1,7 @@
+GenericEntity {
+ components {
+  MeshObject {
+   Object "{C339B0EAC39646D8}Assets/Medical/RetainedFAST1/FAST1_Retained_Installed.xob"
+  }
+ }
+}

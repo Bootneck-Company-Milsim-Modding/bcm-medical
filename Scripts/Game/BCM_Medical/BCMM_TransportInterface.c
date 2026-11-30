@@ -24,7 +24,7 @@ modded class SCR_PlayerController
   m_BCMMTransportOfferUntil=GetGame().GetWorld().GetWorldTime()+seconds*1000;
   if(!BCMM_MedicalMenu.Current())
   {
-   SCR_PopUpNotification notification=SCR_PopUpNotification.GetInstance();if(notification)notification.PopupMsg(message,duration:5);
+   BCMM_ProcedureHUD.Notify(message);
   }
  }
  void BCMM_RequestLivingTransport(IEntity patient,int action,int token=0)
@@ -41,5 +41,24 @@ modded class SCR_PlayerController
   else if(action==4)BCMM_LivingTransport.Respond(this,token,false,false);
   else if(action==5)BCMM_LivingTransport.Respond(this,token,false,true);
   else if(action==6)BCMM_LivingTransport.Release(GetControlledEntity());
+ }
+}
+class BCMM_ReleaseLivingCasualtyAction : ScriptedUserAction
+{
+ override bool HasLocalEffectOnlyScript() { return true; }
+
+ override bool CanBeShownScript(IEntity user)
+ {
+  SCR_CharacterDamageManagerComponent transport = BCMM_LivingTransport.ForParticipant(user);
+  return transport && transport.GetOwner() == GetOwner() && transport.BCMM_TransportActor() == user;
+ }
+
+ override bool CanBePerformedScript(IEntity user) { return CanBeShownScript(user); }
+
+ override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+ {
+  SCR_PlayerController player = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+  if (player && player.GetControlledEntity() == pUserEntity && CanBePerformedScript(pUserEntity))
+   player.BCMM_RequestLivingTransport(null, 6);
  }
 }

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{ABC1A478B9B56578}Assets/Medical/PlasmaBag/Data/BCMM_LabelPaper.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+ }
+}

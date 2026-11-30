@@ -1,23 +1,25 @@
 GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
  ID "578F8E0BB85B04D7"
  components {
+  BaseLoadoutClothComponent "{67BC110000000001}" { AreaType BCMM_SlingArea {} }
   MeshObject "{A8DDA767AF0E0FA7}" { Object "{CA7F21A8CF938319}Assets/Medical/WeaponSling/BCMM_WeaponSling.xob" }
-  RigidBody "{C83410D6ED3C2D9B}" { Mass 0.2 }
+  RigidBody "{C83410D6ED3C2D9B}" { Mass 0.3 }
   InventoryItemComponent "{5222EB4D0C73006B}" {
    Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
     ItemDisplayName SCR_InventoryUIInfo "{5222EB4D07D865FA}" {
      Name "Weapon sling"
-     Description "Black two-hook bungee sling. Keep in inventory; no equipping required."
+     Description "Black two-hook bungee sling. Equip in the dedicated weapon sling slot."
     }
     ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
      DimensionScaler 1
-     Weight 0.2
+     Weight 0.3
      SizeSetupStrategy Manual
-     ItemDimensions 8 5 2
-     ItemVolume 80
+     ItemDimensions 7.83 4.894 1.957
+     ItemVolume 75
     }
-    CustomAttributes { PreviewRenderAttributes "{6098B9508619B4D0}" { CameraPreset Top CameraDistanceToItem 0.266 CameraOffset 0 0 0 ItemRenderRotation 0 0 0 FOV 35 AspectRatio 1 } }
-    CommonItemType "EQUIPMENT"
+    CustomAttributes { PreviewRenderAttributes "{6098B9508619B4D0}" { PreviewModel "{67BC110000000030}Assets/Medical/WeaponSling/BCMM_WeaponSlingPreview.xob" CameraPreset Front CameraDistanceToItem 0.266 CameraOffset 0 0 0 ItemRenderRotation 0 20 0 FOV 35 AspectRatio 1 } }
+    CommonItemType "BCMM_WEAPON_SLING"
+    m_SlotType SLOT_GADGETS_STORAGE
    }
   }
  }

@@ -20,6 +20,11 @@ class BCMM_ProcedurePresentationEffect : SCR_ConsumableEffectHealthItems
  }
 }
 [BaseContainerProps()]
+class BCMM_FluidPresentationEffect : BCMM_ProcedurePresentationEffect
+{
+ void BCMM_FluidPresentationEffect() { m_eConsumableType=SCR_EConsumableType.SALINE; }
+}
+[BaseContainerProps()]
 class BCMM_InjectionPresentationEffect : BCMM_ProcedurePresentationEffect
 {
  void BCMM_InjectionPresentationEffect() { m_eConsumableType=SCR_EConsumableType.MORPHINE; }
@@ -46,9 +51,25 @@ class BCMM_ProcedureAnimation
     s_Pending.Remove(i);
    }
   BCMM_FieldClips.Stop(actor);
-  if (!actor || !item) return;
+  if (!actor) return;
+  ChimeraCharacter character=ChimeraCharacter.Cast(actor);
+  CharacterControllerComponent controller;
+  IEntity held;
+  if(character)controller=character.GetCharacterController();
+  if(controller)held=controller.GetAttachedGadgetAtLeftHandSlot();
+  // The reliable owner stop can arrive after the consumed item was deleted.
+  // Only recover a BCM presentation gadget for this already-validated token.
+  if(!item && held)
+  {
+   SCR_ConsumableItemComponent consumable=SCR_ConsumableItemComponent.Cast(held.FindComponent(SCR_ConsumableItemComponent));
+   if(consumable && BCMM_ProcedurePresentationEffect.Cast(consumable.GetConsumableEffect()))item=held;
+  }
+  if(!item)return;
   SCR_GadgetManagerComponent manager = SCR_GadgetManagerComponent.GetGadgetManager(actor);
   if (manager) manager.SetGadgetMode(item, EGadgetMode.IN_STORAGE);
+  // Normal stowing waits for an animation. Consumption may delete its source
+  // first, leaving the old hand presentation attached on the owner/proxies.
+  if(controller && held==item)controller.RemoveGadgetFromHand(true);
  }
  static void StopToken(int token)
  {
@@ -178,6 +199,7 @@ modded class SCR_PlayerController
  protected float m_BCMMAnimationSeconds;
  protected float m_BCMMAnimationDeadline;
  protected int m_BCMMAnimationToken;
+ protected int m_BCMMAnimationStarted;
  protected int m_BCMMAnimationRegion;
  protected int m_BCMMAnimationCancelled;
  protected string m_BCMMFieldClip;
@@ -201,7 +223,7 @@ modded class SCR_PlayerController
  }
  protected void BCMM_RetryProcedureAnimation()
  {
-  if (m_BCMMAnimationToken <= m_BCMMAnimationCancelled) return;
+  if (m_BCMMAnimationToken <= m_BCMMAnimationCancelled || m_BCMMAnimationStarted == m_BCMMAnimationToken) return;
   IEntity actor = BCMM_BodyBagComponent.Resolve(m_BCMMAnimationActor);
   if (!actor || actor != GetControlledEntity()) return;
   IEntity target = BCMM_BodyBagComponent.Resolve(m_BCMMAnimationTarget);
@@ -209,7 +231,9 @@ modded class SCR_PlayerController
   if ((!target || !item) && GetGame().GetWorld().GetWorldTime() * 0.001 < m_BCMMAnimationDeadline)
   { GetGame().GetCallqueue().CallLater(BCMM_RetryProcedureAnimation, 100); return; }
   string diagnostic; if(System.GetCLIParam("bcmmEquipmentNetwork",diagnostic)) { PrintFormat("BCMM_ANIMATION_RESOLVED actor=%1 target=%2 item=%3 token=%4",actor!=null,target!=null,item!=null,m_BCMMAnimationToken); }
-  if (target && item) BCMM_ProcedureAnimation.Start(actor, target, item, m_BCMMAnimationSeconds, m_BCMMAnimationToken, m_BCMMAnimationRegion, m_BCMMFieldClip);
+  if (!target || !item) return;
+  m_BCMMAnimationStarted = m_BCMMAnimationToken;
+  BCMM_ProcedureAnimation.Start(actor, target, item, m_BCMMAnimationSeconds, m_BCMMAnimationToken, m_BCMMAnimationRegion, m_BCMMFieldClip);
  }
  void BCMM_UpdateFieldMovement()
  {

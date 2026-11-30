@@ -1,0 +1,18 @@
+GenericEntity : "{6AB4B3F3FD216028}Prefabs/Items/BCMM_VascularAccess.et" {
+ ID "6AB4B3F3FD21EA42"
+ components {
+  MeshObject "{51F66EC3C5BC700D}" {
+   Object "{6EBBF77C675D4915}Assets/Medical/FastIO/BCMM_FastIO.xob"
+  }
+  BCMM_EquipmentItemComponent "{6AB4B3F3FD218328}" { Kind 15 }
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    CustomAttributes { PreviewRenderAttributes "{6098B9508619B4D0}" { CameraPreset Front CameraDistanceToItem 0.36 CameraOffset 0 0 0 ItemRenderRotation 0 0 0 FOV 35 AspectRatio 1 } }
+    ItemDisplayName SCR_InventoryUIInfo "{5222EB4D07D865FA}" {
+     Name "Fast IO"
+     Description "Single-use chest access for blood and compatible fluids. Whole blood runs at the full configured rate."
+    }
+   }
+  }
+ }
+}

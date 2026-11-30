@@ -20,13 +20,6 @@ class BCMM_BodyBagComponent : ScriptComponent
  }
  [RplProp()] protected bool m_Ready = true;
  bool Ready() { return m_Ready; }
- [RplProp()] protected bool m_Searching;
- bool Searching() { return m_Searching; }
- void SetSearching(bool value)
- {
-  if(!Replication.IsServer() || value==m_Searching)return;
-  m_Searching=value;m_Revision++;Replication.BumpMe();
- }
  void SetReady(bool value)
  {
   if (!Replication.IsServer()) return;
@@ -39,7 +32,7 @@ class BCMM_BodyBagComponent : ScriptComponent
  protected void ApplyDragCollision()
  {
   if(m_DragMode==BCMM_TransportMode.BODY_BAG_MANUAL_DRAG || m_DragMode==BCMM_TransportMode.BODY_BAG_ROPE_DRAG)
-   m_DragCollision.Apply(GetOwner(),EPhysicsLayerPresets.ItemFireView);
+   m_DragCollision.Apply(GetOwner(),EPhysicsLayerPresets.FireGeo);
   else m_DragCollision.Restore(GetOwner());
  }
  RplId DraggingActor() { return m_DraggingActor; }
@@ -112,8 +105,7 @@ class BCMM_BodyBagComponent : ScriptComponent
    {
     if (m_Vehicle == Id(vehicle)) return;
     // A native UI/privileged transfer can move A -> B without a world frame.
-    // Release A's manifest before reconciling B through the existing equipment
-    // coordinator. Equipment already left in A remains there by design.
+    // Release A's manifest before registering the same loaded bag in B.
     IEntity previous = Resolve(m_Vehicle);
     BCMM_VehicleCargoComponent oldCargo;
     if (previous) oldCargo = BCMM_VehicleCargoComponent.Cast(previous.FindComponent(BCMM_VehicleCargoComponent));
@@ -273,21 +265,30 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
 {
  protected static ref array<ref BCMM_CargoOperation> s_Pending = {};
  protected IEntity m_Bag;
+ protected IEntity m_User;
  protected IEntity m_Vehicle;
  protected BCMM_BodyBagComponent m_State;
  protected BCMM_VehicleCargoComponent m_Cargo;
  protected SCR_VehicleInventoryStorageManagerComponent m_Inventory;
- protected InventoryStorageManagerComponent m_BagInventory;
- protected BCMM_BagStorageComponent m_BagStorage;
- protected BaseInventoryStorageComponent m_Deposit;
- protected ref array<ref BCMM_BagTransferEntry> m_Gear = {};
- protected int m_GearIndex;
- protected int m_RestoreIndex;
- protected int m_Phase; // 0 bag operation, 1 gear transfer, 2 rollback
  protected bool m_Loading;
  protected bool m_Complete;
- protected bool m_RestoreFailed;
- protected bool m_AlreadyStored;
+ static bool UnloadNearby(IEntity actor)
+ {
+  if (!Replication.IsServer() || !actor) return false;
+  BCMM_BodyBagComponent nearest;
+  IEntity vehicle;
+  float best = BCMM_CargoOperation.InteractionRange();
+  foreach (BCMM_BodyBagComponent bag : BCMM_BodyBagComponent.Instances)
+  {
+   if (!bag || bag.State() != BCMM_BagCargoState.STORED) continue;
+   IEntity candidate = BCMM_BodyBagComponent.Resolve(bag.VehicleId());
+   if (!candidate) continue;
+   float distance = vector.Distance(actor.GetOrigin(), candidate.GetOrigin());
+   if (distance > best || !BCMM_CargoOperation.ActorCanUse(actor, candidate, bag.GetOwner())) continue;
+   best = distance; nearest = bag; vehicle = candidate;
+  }
+  return nearest && Begin(actor, vehicle, nearest.GetOwner(), false, nearest.Revision());
+ }
  static float InteractionRange()
  {
   SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
@@ -297,13 +298,15 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
  static bool ActorCanUse(IEntity actor, IEntity vehicle, IEntity bag)
  {
   if (!actor || !vehicle || !bag) return false;
-  if(BCMM_BagSearchSessions.IsSearched(bag))return false;
   ChimeraCharacter character = ChimeraCharacter.Cast(actor);
   if (!character || character.IsInVehicle()) return false;
   CharacterControllerComponent controller = character.GetCharacterController();
   if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE || controller.IsUnconscious() || controller.IsSwimming() || controller.IsFalling()) return false;
   float range = InteractionRange();
-  if (vector.Distance(actor.GetOrigin(), vehicle.GetOrigin()) > range || vector.Distance(actor.GetOrigin(), bag.GetOrigin()) > range || vector.Distance(bag.GetOrigin(), vehicle.GetOrigin()) > range) return false;
+  if (vector.Distance(actor.GetOrigin(), vehicle.GetOrigin()) > range) return false;
+  BCMM_BodyBagComponent state = BCMM_BodyBagComponent.Cast(bag.FindComponent(BCMM_BodyBagComponent));
+  if (!state || state.State() == BCMM_BagCargoState.WORLD)
+   if (vector.Distance(actor.GetOrigin(), bag.GetOrigin()) > range || vector.Distance(bag.GetOrigin(), vehicle.GetOrigin()) > range) return false;
   SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(vehicle);
   if (damage && damage.IsDestroyed()) return false;
   Physics physics = vehicle.GetPhysics();
@@ -321,7 +324,7 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
    if (!BCMM_NativeBagDrag.Release(actor, bag)) return false;
    revision = state.Revision();
   }
-  return Start(vehicle, bag, loading, revision, false);
+  return Start(vehicle, bag, loading, revision, false, actor);
  }
  // Native inventory UI already authenticates its own insertion. Reconciliation
  // uses this only for a bag actually contained in that exact native vehicle.
@@ -332,7 +335,7 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
   if (!inventory || !inventory.Contains(bag)) return false;
   return Start(vehicle, bag, true, revision, true);
  }
- protected static bool Start(IEntity vehicle, IEntity bag, bool loading, int revision, bool alreadyStored)
+ protected static bool Start(IEntity vehicle, IEntity bag, bool loading, int revision, bool alreadyStored, IEntity user = null)
  {
   BCMM_BodyBagComponent state = BCMM_BodyBagComponent.Cast(bag.FindComponent(BCMM_BodyBagComponent));
   SCR_VehicleInventoryStorageManagerComponent inventory = SCR_VehicleInventoryStorageManagerComponent.Cast(vehicle.FindComponent(SCR_VehicleInventoryStorageManagerComponent));
@@ -353,126 +356,27 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
   if (!state.Reserve(loading, revision)) return false;
   BCMM_CargoOperation operation = new BCMM_CargoOperation();
   operation.m_Bag = bag;
+  operation.m_User = user;
   operation.m_Vehicle = vehicle;
   operation.m_State = state;
   operation.m_Inventory = inventory;
   operation.m_Cargo = BCMM_VehicleCargoComponent.Cast(vehicle.FindComponent(BCMM_VehicleCargoComponent));
-  operation.m_Deposit = storage;
   operation.m_Loading = loading;
-  operation.m_AlreadyStored = alreadyStored;
-  operation.m_BagInventory = InventoryStorageManagerComponent.Cast(bag.FindComponent(InventoryStorageManagerComponent));
-  operation.m_BagStorage = BCMM_BagStorageComponent.Cast(bag.FindComponent(BCMM_BagStorageComponent));
   s_Pending.Insert(operation);
   if (loading)
   {
-   operation.SnapshotGear();
-   operation.m_Phase = 1;
-   operation.MoveNextGear();
-   return true;
+   if (alreadyStored) { operation.CompleteBag(); return true; }
+   bool inserted = operation.InsertBag(storage);
+   if (!inserted) operation.CompleteBag();
+   return inserted;
   }
   bool accepted = inventory.TryRemoveItemFromStorage(bag, storage, operation);
-  if (!accepted && !operation.m_Complete) operation.OnFailed();
+  if (!accepted) operation.CompleteBag();
   return accepted;
  }
- protected void SnapshotGear()
- {
-  if (!m_BagInventory) return;
-  array<IEntity> items = {};
-  m_BagInventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
-  foreach (IEntity gear : items)
-  {
-   InventoryItemComponent item;
-   if (gear) item = InventoryItemComponent.Cast(gear.FindComponent(InventoryItemComponent));
-   if (!item || !item.GetParentSlot() || !item.GetParentSlot().GetStorage()) continue;
-   if (item.GetParentSlot().GetStorage().GetOwner() != m_Bag) continue;
-   bool duplicate = false;
-   foreach (BCMM_BagTransferEntry existing : m_Gear) if (existing.Item == gear) duplicate = true;
-   if (duplicate) continue;
-   BCMM_BagTransferEntry entry = new BCMM_BagTransferEntry();
-   entry.Item = gear;
-   entry.Storage = item.GetParentSlot().GetStorage();
-   entry.Slot = item.GetParentSlot().GetID();
-   m_Gear.Insert(entry);
-  }
- }
- protected void MoveNextGear()
- {
-  if (!m_Bag || !m_Vehicle || !m_Inventory) { Rollback(); return; }
-  if (m_GearIndex >= m_Gear.Count())
-  {
-   m_Phase = 0;
-   if (m_AlreadyStored) { CompleteBag(); return; }
-   if (!m_Inventory.TryInsertItemInStorage(m_Bag, m_Deposit, -1, this) && !m_Complete && m_Phase == 0) Rollback();
-   return;
-  }
-  IEntity gear = m_Gear[m_GearIndex].Item;
-  BaseInventoryStorageComponent storage;
-  if (gear && gear.GetPrefabData()) storage = m_Inventory.FindStorageForResource(gear.GetPrefabData().GetPrefabName(), EStoragePurpose.PURPOSE_DEPOSIT);
-  PrintFormat("BCMM_CARGO_GEAR index=%1/%2 item=%3 destination=%4", m_GearIndex, m_Gear.Count(), gear, storage);
-  if (!storage || !m_BagInventory || !m_BagInventory.TryMoveItemToStorage(gear, storage, -1, this))
-   if (!m_Complete && m_Phase == 1) Rollback();
- }
- override protected void OnComplete()
- {
-  if (m_Complete) return;
-  // Native inventory may complete synchronously. Yield between items so a
-  // fully loaded casualty cannot exhaust the script stack in one callback.
-  if (m_Phase == 1) { m_GearIndex++; GetGame().GetCallqueue().CallLater(MoveNextGear, 1); return; }
-  if (m_Phase == 2) { m_RestoreIndex--; GetGame().GetCallqueue().CallLater(RestoreNext, 1); return; }
-  bool contained = m_Inventory && m_Bag && m_Inventory.Contains(m_Bag);
-  if (m_Loading && !contained) { Rollback(); return; }
-  CompleteBag();
- }
- override protected void OnFailed()
- {
-  PrintFormat("BCMM_CARGO_CALLBACK_FAILED phase=%1 index=%2", m_Phase, m_GearIndex);
-  if (m_Complete) return;
-  if (m_Phase == 2)
-  {
-   m_RestoreFailed = true;
-   m_RestoreIndex--;
-   GetGame().GetCallqueue().CallLater(RestoreNext, 1);
-   return;
-  }
-  if (m_Loading) Rollback();
-  else CompleteBag();
- }
- protected void Rollback()
- {
-  PrintFormat("BCMM_CARGO_ROLLBACK phase=%1 index=%2", m_Phase, m_GearIndex);
-  if (m_Complete || m_Phase == 2) return;
-  m_Phase = 2;
-  if (m_BagStorage) m_BagStorage.SetTransferring(true);
-  m_RestoreIndex = m_Gear.Count() - 1;
-  RestoreNext();
- }
- protected void RestoreNext()
- {
-  if (m_RestoreIndex < 0)
-  {
-   if (m_BagStorage) m_BagStorage.SetTransferring(false);
-   if (m_RestoreFailed) Print("BCMM cargo rollback incomplete: original gear preserved in bag/vehicle; no items cloned or deleted", LogLevel.ERROR);
-   CompleteBag();
-   return;
-  }
-  BCMM_BagTransferEntry entry = m_Gear[m_RestoreIndex];
-  InventoryItemComponent item;
-  if (entry.Item) item = InventoryItemComponent.Cast(entry.Item.FindComponent(InventoryItemComponent));
-  if (item && item.GetParentSlot() && item.GetParentSlot().GetStorage() == entry.Storage)
-  {
-   m_RestoreIndex--;
-   GetGame().GetCallqueue().CallLater(RestoreNext, 1);
-   return;
-  }
-  if (!entry.Item || !m_Inventory || !m_Inventory.Contains(entry.Item))
-  {
-   m_RestoreIndex--;
-   GetGame().GetCallqueue().CallLater(RestoreNext, 1);
-   return;
-  }
-  if (!entry.Storage || !m_Inventory.TryMoveItemToStorage(entry.Item, entry.Storage, entry.Slot, this))
-   if (!m_Complete && m_Phase == 2) OnFailed();
- }
+ protected bool InsertBag(BaseInventoryStorageComponent storage) { return m_Inventory.TryInsertItemInStorage(m_Bag, storage, -1, this); }
+ override protected void OnComplete() { CompleteBag(); }
+ override protected void OnFailed() { CompleteBag(); }
  protected void CompleteBag()
  {
   if (m_Complete) return;
@@ -486,7 +390,8 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
   if (!contained && m_Bag && !m_Loading)
   {
    InventoryItemComponent item = InventoryItemComponent.Cast(m_Bag.FindComponent(InventoryItemComponent));
-   if (item) item.PlaceOnGround(m_Vehicle);
+   if (item && m_User && vector.Distance(m_User.GetOrigin(), m_Vehicle.GetOrigin()) <= InteractionRange()) item.PlaceOnGround(m_User);
+   else if (item) item.PlaceOnGround(m_Vehicle);
   }
   m_Complete = true;
   s_Pending.RemoveItem(this);
@@ -494,6 +399,14 @@ class BCMM_CargoOperation : ScriptedInventoryOperationCallback
 }
 modded class SCR_PlayerController
 {
+ void BCMM_RequestNearbyBagUnload() { if (GetGame().GetPlayerController() == this) Rpc(BCMM_UnloadNearby); }
+ [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+ protected void BCMM_UnloadNearby()
+ {
+  IEntity actor = GetControlledEntity();
+  if (!BCMM_CargoOperation.UnloadNearby(actor))
+   BCMM_BandageFeedback.Send(this, "No stored body bag within reach of a stationary vehicle.");
+ }
  void BCMM_RequestBagCargo(IEntity vehicle, IEntity bag, bool loading)
  {
   if (GetGame().GetPlayerController() != this || !bag) return;
@@ -581,18 +494,5 @@ class BCMM_BagNameAction : ScriptedUserAction
   outName = "Body bag";
   if (bag && !bag.DeceasedName().IsEmpty()) outName = "Body bag: " + bag.DeceasedName();
   return true;
- }
-}
-class BCMM_SearchBagAction : SCR_OpenStorageAction
-{
- override protected void PerformActionInternal(SCR_InventoryStorageManagerComponent manager,IEntity pOwnerEntity,IEntity pUserEntity)
- {
-  SCR_PlayerController player=SCR_PlayerController.Cast(GetGame().GetPlayerController());
-  if(player && player.GetControlledEntity()==pUserEntity)player.BCMM_RequestBagSearch(pOwnerEntity);
- }
- override bool CanBeShownScript(IEntity user)
- {
-  BCMM_BodyBagComponent bag = BCMM_BodyBagComponent.Cast(GetOwner().FindComponent(BCMM_BodyBagComponent));
-  return bag && BCMM_BagSearchSessions.Eligible(user,GetOwner()) && super.CanBeShownScript(user);
  }
 }

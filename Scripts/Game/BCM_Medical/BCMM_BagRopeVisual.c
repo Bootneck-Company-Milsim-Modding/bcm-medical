@@ -23,7 +23,11 @@ class BCMM_BagRopeVisual
   IEntity actor = BCMM_BodyBagComponent.Resolve(state.DraggingActor());
   if (!actor) return false;
   vector from = actor.CoordToParent("0.15 0.85 -0.12");
-  vector to = m_Bag.CoordToParent("-0.49 0.15 0.95");
+  Animation bones = actor.GetAnimation();
+  vector hand[4];
+  if (bones && bones.GetBoneMatrix(bones.GetBoneIndex("RightHand"), hand))
+   from = actor.CoordToParent(hand[3]);
+  vector to = m_Bag.CoordToParent(BCMM_NativeBagDrag.ROPE_ANCHOR);
   float span = vector.Distance(from, to);
   if (span > BCMM_TreatmentAccess.Setting("ropeBreakDistanceMetres") + 1) return false;
   float sag = Math.Clamp((BCMM_TreatmentAccess.Setting("ropeLengthMetres") - span) * 0.2, 0.02, 0.25);

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{8E513C6A721BE90B}Assets/Medical/RetainedFAST1/Data/FAST1_Retained_ClearCover.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

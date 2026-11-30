@@ -1,0 +1,4 @@
+MetaFileClass {
+ Name "{BA941AAABCDD0002}UI/layouts/BCMM/GraveNotice.layout"
+ Configurations { LayoutResourceClass PC {} LayoutResourceClass HEADLESS : PC {} }
+}

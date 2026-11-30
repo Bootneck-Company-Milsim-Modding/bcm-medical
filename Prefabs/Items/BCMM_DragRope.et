@@ -12,10 +12,10 @@ GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
     }
     ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
      DimensionScaler 1
-     Weight 0.5
+     Weight 0.2
      SizeSetupStrategy Manual
-     ItemDimensions 8 6 3
-     ItemVolume 120
+     ItemDimensions 5.623 4.217 2.109
+     ItemVolume 50
     }
     CustomAttributes {
      PreviewRenderAttributes "{6098B9508619B4D0}" { CameraPreset Top CameraDistanceToItem 0.266 CameraOffset 0 0 0 ItemRenderRotation 0 0 0 FOV 35 AspectRatio 1 }
@@ -27,7 +27,7 @@ GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
    Object "{096D352E628C46F0}Assets/Medical/CompactDragRope/BCMM_CompactDragRope.xob"
   }
   RigidBody "{C83410D6ED3C2D9B}" {
-   Mass 0.5
+   Mass 0.2
   }
  }
  scale 1

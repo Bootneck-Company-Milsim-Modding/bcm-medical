@@ -1,0 +1,1 @@
+MatPBRBasicGlass { Color 0.12 0.15 0.16 0.08 RoughnessScale 1 AlphaMul 0.08 AlphaTest 0 BCRMap "{4A7A7FB93468FEBB}Assets/Medical/PlasmaBag/Data/BCMM_SoftFilm_BCR.edds" NMOMap "{F53158DFBD228CA6}Assets/Medical/PlasmaBag/Data/BCMM_SoftFilm_NMO.edds" }

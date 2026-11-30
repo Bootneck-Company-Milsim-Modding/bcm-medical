@@ -27,13 +27,14 @@ class BCMM_PoseAnchor
  }
  static void Exit(IEntity anchor,IEntity patient,vector position,vector angles)
  {
-  if(!Contains(anchor,patient))return;
   ChimeraCharacter character=ChimeraCharacter.Cast(patient);
+  if (!character || !anchor) return;
   if(!character.GetRplComponent().IsOwner())return;
   vector transform[4];Math3D.AnglesToMatrix(angles,transform);transform[3]=position;
   CompartmentAccessComponent access=character.GetCompartmentAccessComponent();
   if(access.IsGettingOut())return;
-  if(access.IsGettingIn())access.InterruptVehicleActionQueue(true,true,true);
+  if(access.IsGettingIn() && (!access.IsInCompartment() || Contains(anchor,patient))) access.InterruptVehicleActionQueue(true,true,true);
+  if(!Contains(anchor,patient))return;
   access.GetOutVehicle_NoDoor(transform,false,true,true);
  }
  static void Cleanup(IEntity anchor,IEntity patient,int attempts=0)

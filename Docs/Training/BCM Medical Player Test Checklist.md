@@ -1,5 +1,7 @@
 # BCM Medical player test checklist
 
+Historical detailed workbook source. Its treatment rules, setting defaults and body-bag inventory tests predate the current build. Use the [30 November acceptance checklist](../PLAYER-TEST-02-CHECKLIST-2026-11-04.md), [CCP/fluid corrections](CCP-AND-FLUIDS.md) and [examination guide](MEDICAL-EXAMINATION.md) for current acceptance. Completed bagging permanently deletes remaining casualty equipment; filled bags cannot be searched. The associated Word workbook has not been regenerated or revalidated for this release.
+
 ## Medical menu and assessment
 
 ### MENU01 Open the correct patient
@@ -813,9 +815,9 @@ Controls marked * belong to shelved stretcher carrying. Keep those features off;
 | Oxygen connection requires medic (`medicOnlyOxygen`) | Off | OXY | Not tested |
 | Show applied oxygen mask (`equipmentVisualOxygenEnabled`) | On | OXY | Not tested |
 | Mask right offset (m) (`maskOffsetRight`) | 0 | OXY | Not tested |
-| Mask up offset (m) (`maskOffsetUp`) | -0.08 | OXY | Not tested |
-| Mask forward offset (m) (`maskOffsetForward`) | 0.09 | OXY | Not tested |
-| Mask scale (`maskScale`) | 1.45 | OXY | Not tested |
+| Mask up offset (m) (`maskOffsetUp`) | -0.05 | OXY | Not tested |
+| Mask forward offset (m) (`maskOffsetForward`) | 0.13 | OXY | Not tested |
+| Mask scale (`maskScale`) | 1.0 | OXY | Not tested |
 | Mask yaw adjustment (`maskYawDegrees`) | 0 | OXY | Not tested |
 | Mask pitch adjustment (`maskPitchDegrees`) | 90 | OXY | Not tested |
 | Mask roll adjustment (`maskRollDegrees`) | 0 | OXY | Not tested |

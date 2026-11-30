@@ -1,5 +1,17 @@
 # Body bags and vehicle cargo
 
+Current release evidence and migration limits: [30 November release status](RELEASE-STATUS-20261130.md).
+
+## Current behavior — 16 November 2026
+
+Successful bagging consumes the folded bag, preserves the deceased's identity in a sealed filled bag, and permanently deletes the corpse and its remaining equipment, clothing, weapons, attachments and nested inventory. Recorded loose death drops still within recovery range are deleted too; gear already picked up by another character and unrelated nearby items are left alone. No equipment is transferred to the bag or vehicle.
+
+Filled bags have no storage or Search action. Dragging, rope towing, cargo loading/unloading, burial and Send Body Home remain available. Cancelled bagging or failure to consume the folded bag leaves the corpse and its gear intact.
+
+The equipment-transfer, rollback and search behavior and acceptance results below describe older versions, not this implementation. On 16 November 2026 the main project passed Workbench script validation and 459 automated local native-runtime checks with zero failures: AI/player casualty gear deletion, absence of storage/Search actions, manual/rope dragging, truck/jeep loading and unloading, and cancellation. Evidence is recorded in the external bodybag-validation folder for that date. Physical keyboard/mouse interaction, multiplayer replication, save/reload and existing saves containing the removed bag-storage component have not been validated.
+
+## Historical implementation
+
 The only runtime addon dependency is Arma Reforger. Filled bags use native inventory cargo, never passenger seats. All world bag actions belong to the bag's native look-at action context: deceased name, search, load nearby cargo, manual drag, attach rope and release.
 
 Loading searches for native vehicle inventory storage that accepts the exact bag. This applies to helicopters, ambulances, trucks and jeeps without a blanket Vehicle_Base override. Default interaction range is 5 metres, editable and saved through Game Master. Native capacity rules still apply. Loading requires a stationary-enough vehicle; it is not an airborne winching mechanic.

@@ -1,0 +1,6 @@
+GenericEntity {
+ components {
+  MeshObject { Object "{C93FDF4A54EC4F00}Assets/Medical/PocketBVM/PocketBVM_Deployed.xob" }
+  AnimationPlayerComponent {}
+ }
+}

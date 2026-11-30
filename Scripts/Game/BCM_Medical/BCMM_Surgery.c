@@ -12,6 +12,18 @@ class BCMM_MedicalFacilityComponent : ScriptComponent
  protected static ref array<BCMM_MedicalFacilityComponent> s_Facilities = {};
  override protected void OnPostInit(IEntity owner) { super.OnPostInit(owner); s_Facilities.Insert(this); }
  override protected void OnDelete(IEntity owner) { s_Facilities.RemoveItem(this); super.OnDelete(owner); }
+ static float BleedingScale(IEntity patient)
+ {
+  if(!Supports(patient,patient))return 1;
+  return 1-BCMM_TreatmentAccess.Setting("ccpBleedingReductionPercent")*0.01;
+ }
+ static float DeathClockScale(IEntity patient)
+ {
+  float scale=1;
+  if(Supports(patient,patient))scale=1/Math.Max(1,BCMM_TreatmentAccess.Setting("ccpSurvivalTimeMultiplier"));
+  if(BCMM_StretcherComponent.OnAnotherStretcher(patient))scale=Math.Min(scale,0.5);
+  return scale;
+ }
  static bool Supports(IEntity actor, IEntity patient)
  {
   if (!actor || !patient) return false;
@@ -27,11 +39,18 @@ class BCMM_MedicalFacilityComponent : ScriptComponent
   return false;
  }
 }
-enum BCMM_SurgicalProcedure { EXTRACT_PROJECTILE, SUTURE, REPAIR_LEFT_LEG, REPAIR_RIGHT_LEG, REPAIR_INTERNAL }
+enum BCMM_SurgicalProcedure { EXTRACT_PROJECTILE, SUTURE, REPAIR_LEFT_LEG, REPAIR_RIGHT_LEG, REPAIR_INTERNAL, REPAIR_LEFT_ARM, REPAIR_RIGHT_ARM, SUTURE_ALL }
 class BCMM_SurgicalTreatment : BCMM_SplintTreatment
 {
+ protected override bool ConsumesKit() { return false; }
  protected BCMM_SurgicalProcedure m_Procedure;
  protected int m_InjuryId;
+ protected ref array<int> m_SutureWounds = {};
+ protected bool IsSuture() { return m_Procedure == BCMM_SurgicalProcedure.SUTURE || m_Procedure == BCMM_SurgicalProcedure.SUTURE_ALL; }
+ static bool CanSuture(BCMM_Wound wound)
+ {
+  return wound && !wound.Sutured && !wound.RetainedProjectile && wound.FlowMlPerSecond() <= 0;
+ }
  protected int m_Region = -1;
  static IEntity FindSupply(IEntity actor, bool suture)
  {
@@ -42,7 +61,7 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   inventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
   foreach (IEntity item : items)
   {
-   if (!item) continue;
+   if (!item || BCMM_SplintTreatment.IsReservedSupply(item)) continue;
    if (suture && item.FindComponent(BCMM_SutureKitComponent)) return item;
    if (!suture && item.FindComponent(BCMM_SurgeryKitComponent)) return item;
   }
@@ -53,9 +72,13 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   if (!Replication.IsServer() || (player && player.GetControlledEntity() != actor) || !BCMM_TreatmentAccess.CanReach(actor, target)) return false;
   if (!BCMM_MedicRole.Allows(actor, "medicOnlySurgery")) return false;
   if (region < -1 || region > 6) return false;
+  if (procedure < BCMM_SurgicalProcedure.EXTRACT_PROJECTILE || procedure > BCMM_SurgicalProcedure.SUTURE_ALL) return false;
+  if (procedure == BCMM_SurgicalProcedure.SUTURE_ALL && region < 0) return false;
   if (region >= 0 && procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_LEG && region != BCMM_BodyRegion.LEFT_LEG) return false;
   if (region >= 0 && procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG && region != BCMM_BodyRegion.RIGHT_LEG) return false;
-  IEntity kit = FindSupply(actor, procedure == BCMM_SurgicalProcedure.SUTURE);
+  if (region >= 0 && procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_ARM && region != BCMM_BodyRegion.LEFT_ARM) return false;
+  if (region >= 0 && procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM && region != BCMM_BodyRegion.RIGHT_ARM) return false;
+  IEntity kit = FindSupply(SCR_PlayerController.BCMM_KitOwner(player,actor,target), procedure == BCMM_SurgicalProcedure.SUTURE || procedure == BCMM_SurgicalProcedure.SUTURE_ALL);
   if (!kit) return false;
   BCMM_SurgicalTreatment treatment = new BCMM_SurgicalTreatment();
   treatment.m_Actor = actor;
@@ -64,8 +87,10 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   treatment.m_Region = region;
   if (!treatment.SelectInjury() || !treatment.StillEligible()) return false;
   string duration = "surgeryDurationSeconds";
-  if (procedure == BCMM_SurgicalProcedure.SUTURE) duration = "sutureDurationSeconds";
-  return StartOperation(treatment, actor, target, kit, BCMM_TreatmentAccess.Setting(duration), player);
+  if (treatment.IsSuture()) duration = "sutureDurationSeconds";
+  float seconds = BCMM_TreatmentAccess.Setting(duration);
+  if (procedure == BCMM_SurgicalProcedure.SUTURE_ALL) seconds *= treatment.m_SutureWounds.Count();
+  return StartOperation(treatment, actor, target, kit, seconds, player);
  }
  protected BCMM_ProcedureCapabilities Capabilities()
  {
@@ -73,8 +98,8 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   // Field kit users are permitted by current BCM gameplay policy. This does
   // not infer a profession from a client-supplied flag or equipment name.
   capability.QualifiedSurgeon = true;
-  capability.SurgeryKit = m_Procedure != BCMM_SurgicalProcedure.SUTURE;
-  capability.SutureKit = m_Procedure == BCMM_SurgicalProcedure.SUTURE;
+  capability.SurgeryKit = !IsSuture();
+  capability.SutureKit = IsSuture();
   capability.AtMedicalFacility = BCMM_MedicalFacilityComponent.Supports(m_Actor, m_Target);
   return capability;
  }
@@ -82,6 +107,7 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
  {
   BCMM_Patient patient = SCR_CharacterDamageManagerComponent.Cast(m_Target.FindComponent(SCR_CharacterDamageManagerComponent)).BCMM_GetPatient();
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_LEG || m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG) return true;
+  if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_ARM || m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM) return true;
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_INTERNAL)
   {
    for (int i = 0; i < patient.InternalBleedCount(); i++)
@@ -90,6 +116,16 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
     if (source && !source.Repaired && (m_Region < 0 || source.Region == m_Region)) { m_InjuryId = source.Id; return true; }
    }
    return false;
+  }
+  if (m_Procedure == BCMM_SurgicalProcedure.SUTURE_ALL)
+  {
+   m_SutureWounds.Clear();
+   for (int n = 0; n < patient.WoundCount(); n++)
+   {
+    BCMM_Wound candidate = patient.WoundAt(n);
+    if (CanSuture(candidate) && candidate.BodyZone == m_Region) m_SutureWounds.Insert(candidate.Id);
+   }
+   return !m_SutureWounds.IsEmpty();
   }
   for (int index = 0; index < patient.WoundCount(); index++)
   {
@@ -112,10 +148,23 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   SCR_BaseGameMode.Cast(GetGame().GetGameMode()).BCMM_CopySettings(settings);
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_LEG) return patient.LeftLeg.Broken && capability.AtMedicalFacility;
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG) return patient.RightLeg.Broken && capability.AtMedicalFacility;
+  if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_ARM) return medical.BCMM_NativeArmFractured(true) && capability.AtMedicalFacility;
+  if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM) return medical.BCMM_NativeArmFractured(false) && capability.AtMedicalFacility;
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_INTERNAL)
   {
    BCMM_InternalBleeding source = patient.FindInternalBleed(m_InjuryId);
    return source && !source.Repaired && capability.CanOperate(source.Region, settings);
+  }
+  // Freeze IDs and duration: new injuries cannot join a batch for free.
+  if (m_Procedure == BCMM_SurgicalProcedure.SUTURE_ALL)
+  {
+   if (m_SutureWounds.IsEmpty()) return false;
+   foreach (int id : m_SutureWounds)
+   {
+    BCMM_Wound selected = patient.FindWound(id);
+    if (!CanSuture(selected) || selected.BodyZone != m_Region) return false;
+   }
+   return true;
   }
   BCMM_Wound wound = patient.FindWound(m_InjuryId);
   if (!wound || wound.Sutured) return false;
@@ -127,13 +176,16 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   if (m_Region >= 0) return m_Region;
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_LEG) return BCMM_BodyRegion.LEFT_LEG;
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG) return BCMM_BodyRegion.RIGHT_LEG;
+  if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_ARM) return BCMM_BodyRegion.LEFT_ARM;
+  if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM) return BCMM_BodyRegion.RIGHT_ARM;
   BCMM_Patient patient = SCR_CharacterDamageManagerComponent.Cast(m_Target.FindComponent(SCR_CharacterDamageManagerComponent)).BCMM_GetPatient();
   if (m_Procedure == BCMM_SurgicalProcedure.REPAIR_INTERNAL) return patient.FindInternalBleed(m_InjuryId).Region;
   return patient.FindWound(m_InjuryId).BodyZone;
  }
  override protected string ProcedureName()
  {
-  if (m_Procedure == BCMM_SurgicalProcedure.SUTURE) return "Suturing";
+  if (m_Procedure == BCMM_SurgicalProcedure.SUTURE_ALL) return string.Format("Suturing %1 wounds", m_SutureWounds.Count());
+  if (IsSuture()) return "Suturing";
   return "Surgery";
  }
  override protected void ApplyProcedure()
@@ -147,10 +199,17 @@ class BCMM_SurgicalTreatment : BCMM_SplintTreatment
   switch (m_Procedure)
   {
    case BCMM_SurgicalProcedure.EXTRACT_PROJECTILE: success = patient.ExtractProjectile(m_InjuryId, capability, settings); break;
+   case BCMM_SurgicalProcedure.SUTURE_ALL:
+    if (!StillEligible()) break;
+    foreach (int id : m_SutureWounds) patient.SutureWound(id, capability);
+    success = true;
+    break;
    case BCMM_SurgicalProcedure.SUTURE: success = patient.SutureWound(m_InjuryId, capability); break;
    case BCMM_SurgicalProcedure.REPAIR_LEFT_LEG: success = patient.LeftLeg.DefinitiveRepair(capability.AtMedicalFacility, true, true); break;
    case BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG: success = patient.RightLeg.DefinitiveRepair(capability.AtMedicalFacility, true, true); break;
    case BCMM_SurgicalProcedure.REPAIR_INTERNAL: success = patient.RepairInternalBleeding(m_InjuryId, capability, settings); break;
+   case BCMM_SurgicalProcedure.REPAIR_LEFT_ARM: success = medical.BCMM_RepairNativeArm(true); break;
+   case BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM: success = medical.BCMM_RepairNativeArm(false); break;
   }
   if (success && m_Procedure == BCMM_SurgicalProcedure.REPAIR_LEFT_LEG) medical.BCMM_RepairNativeLeg(true);
   if (success && m_Procedure == BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG) medical.BCMM_RepairNativeLeg(false);
@@ -167,7 +226,7 @@ modded class SCR_PlayerController
  [RplRpc(RplChannel.Reliable, RplRcver.Server)]
  protected void BCMM_SurgeryRequest(RplId target, int procedure, int region)
  {
-  if (procedure < BCMM_SurgicalProcedure.EXTRACT_PROJECTILE || procedure > BCMM_SurgicalProcedure.REPAIR_INTERNAL) return;
+  if (procedure < BCMM_SurgicalProcedure.EXTRACT_PROJECTILE || procedure > BCMM_SurgicalProcedure.SUTURE_ALL) return;
   if (!BCMM_SurgicalTreatment.BeginSurgery(GetControlledEntity(), BCMM_BodyBagComponent.Resolve(target), procedure, this, region))
    BCMM_TreatmentFeedback("Cannot begin procedure. Check casualty, kit, stabilised wound and medical-facility requirements.");
  }

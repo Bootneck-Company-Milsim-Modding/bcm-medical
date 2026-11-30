@@ -30,6 +30,8 @@ modded class SCR_CharacterDamageManagerComponent
   float severity = Math.Clamp(context.damageValue / zone.GetMaxHealth(), 0, 1);
   float nativeRate = zone.GetMaxBleedingRate() * severity * GetBleedingScale();
   BCMM_AddNativeWound(zone, region, cause, nativeRate);
+  if (context.damageType == EDamageType.COLLISION && region == BCMM_BodyRegion.CHEST && severity >= 0.35)
+   BCMM_CheckBluntCardiacImpact(context.hitPosition, severity);
   if (cause == BCMM_InjuryCause.GUNSHOT)
   {
    vector worldTransform[4];
@@ -37,6 +39,23 @@ modded class SCR_CharacterDamageManagerComponent
    float sideOffset = vector.Dot(context.hitPosition - worldTransform[3], worldTransform[0]);
    BCMM_TraumaGeneration.Apply(m_BCMMPatient, region, severity, sideOffset < 0, BCMM_TraumaSample(), BCMM_TraumaSample(), BCMM_TraumaSample(), BCMM_TraumaSample(), m_BCMMClinicalSettings);
   }
+ }
+ protected void BCMM_CheckBluntCardiacImpact(vector hitPosition, float severity)
+ {
+  if (m_BCMMDeathPermitted || !m_BCMMPatient.HasSpontaneousCirculation) return;
+  vector transform[4];
+  GetOwner().GetWorldTransform(transform);
+  vector offset = hitPosition - transform[3];
+  float side = vector.Dot(offset, transform[0]);
+  float front = vector.Dot(offset, transform[2]);
+  if (!(side >= -0.35 && side <= 0.12 && front > 0 && front <= 0.55)) return;
+
+  if (!m_BCMMPatient.TryBluntCardiacArrest(severity, m_pBloodHitZone.GetHealthScaled(), BCMM_TraumaSample(), m_BCMMClinicalSettings)) return;
+  m_BCMMArrest = true;
+  m_BCMMPulse = 0;
+  m_BCMMRespiratoryRate = 0;
+  m_BCMMPressure = 0;
+  Replication.BumpMe();
  }
  protected void BCMM_AddNativeWound(SCR_CharacterHitZone zone, BCMM_BodyRegion region, BCMM_InjuryCause cause, float nativeDPS)
  {
@@ -68,20 +87,36 @@ modded class SCR_CharacterDamageManagerComponent
   {
    BCMM_BodyRegion region;
    if (BCMM_MapRegion(zone.GetHitZoneGroup(), region)) BCMM_AddNativeWound(zone, region, BCMM_InjuryCause.LACERATION, fallbackDPS);
-   return fallbackDPS;
+   return fallbackDPS * BCMM_MedicalFacilityComponent.BleedingScale(GetOwner());
   }
-  return flow * m_pBloodHitZone.GetMaxHealth() / m_BCMMClinicalSettings.Get("normalBloodVolumeMl");
+  return flow * BCMM_MedicalFacilityComponent.BleedingScale(GetOwner()) * m_BCMMPatient.Medication.StabilisationScale(m_BCMMClinicalSettings) * m_pBloodHitZone.GetMaxHealth() / m_BCMMClinicalSettings.Get("normalBloodVolumeMl");
  }
  override void RemoveGroupBleeding(ECharacterHitZoneGroup charHZGroup)
  {
   if (BCMM_IsAuthority())
   {
-   foreach (BCMM_NativeWound link : m_BCMMNativeWounds)
+   for (int i=0;i<m_BCMMPatient.WoundCount();i++)
    {
-    if (link.Zone && link.Zone.GetHitZoneGroup() == charHZGroup) m_BCMMPatient.DressWound(link.WoundId, Math.RandomFloat01(), m_BCMMClinicalSettings);
+    BCMM_Wound wound=m_BCMMPatient.WoundAt(i);
+    if (wound && BCMM_ClinicalChecks.NativeGroup(wound.BodyZone)==charHZGroup) m_BCMMPatient.DressWound(wound.Id,Math.RandomFloat01(),m_BCMMClinicalSettings);
    }
   }
   super.RemoveGroupBleeding(charHZGroup);
+ }
+ bool BCMM_RemoveDressing(int region)
+ {
+  if (!BCMM_IsAuthority() || IsDestroyed()) return false;
+  for (int i=0;i<m_BCMMPatient.WoundCount();i++)
+  {
+   BCMM_Wound wound=m_BCMMPatient.WoundAt(i);
+   if (!wound || wound.BodyZone!=region || !wound.Bandaged || wound.Sutured) continue;
+   wound.Bandaged=false; wound.CompressionFraction=0; wound.Reopened=true;
+   foreach (BCMM_NativeWound link : m_BCMMNativeWounds)
+    if (link.WoundId==wound.Id && link.Zone && wound.FlowMlPerSecond()>0) { AddBleedingEffectOnHitZone(link.Zone); break; }
+   BCMM_VisualStatusBridge.Publish(this);
+   return true;
+  }
+  return false;
  }
  protected void BCMM_AdvanceNativeTrauma(float seconds)
  {
@@ -97,15 +132,16 @@ modded class SCR_CharacterDamageManagerComponent
   float dressingScale = m_BCMMPatient.Medication.ClotWearScale(m_BCMMClinicalSettings)*m_BCMMPatient.Fluids.DressingWearMultiplier(m_BCMMClinicalSettings);
   if (BCMM_StretcherComponent.Stabilises(GetOwner()))
   { activity = BCMM_Activity.RESTING; dressingScale *= 1 - m_BCMMClinicalSettings.Get("stretcherDressingWearReduction"); }
+  bool stable = m_BCMMPatient.StableWhileDown(m_BCMMWasUnconscious, activity, m_BCMMClinicalSettings);
   foreach (BCMM_NativeWound link : m_BCMMNativeWounds)
   {
    BCMM_Wound wound = m_BCMMPatient.FindWound(link.WoundId);
-   if (!wound || !link.Zone) continue;
+   if (!wound || !link.Zone || (stable && wound.Bandaged)) continue;
    bool dressed = wound.Bandaged;
    wound.Advance(seconds, activity, m_BCMMClinicalSettings, dressingScale);
    if (dressed && !wound.Bandaged && wound.FlowMlPerSecond() > 0) AddBleedingEffectOnHitZone(link.Zone);
   }
-  float internalLoss = m_BCMMPatient.AdvanceInternalTrauma(seconds, activity, m_BCMMClinicalSettings);
+  float internalLoss = m_BCMMPatient.AdvanceInternalTrauma(seconds * BCMM_MedicalFacilityComponent.BleedingScale(GetOwner()) * m_BCMMPatient.Medication.StabilisationScale(m_BCMMClinicalSettings), activity, m_BCMMClinicalSettings);
   if (internalLoss > 0 && m_pBloodHitZone)
   {
    float damage = internalLoss * m_pBloodHitZone.GetMaxHealth() / m_BCMMClinicalSettings.Get("normalBloodVolumeMl");
@@ -135,6 +171,25 @@ modded class SCR_CharacterDamageManagerComponent
    Replication.BumpMe();
   }
   if (broken) UpdateCharacterGroupDamage(ECharacterHitZoneGroup.LEFTLEG);
+ }
+ bool BCMM_NativeArmFractured(bool left)
+ {
+  ECharacterHitZoneGroup group=ECharacterHitZoneGroup.RIGHTARM;
+  if(left)group=ECharacterHitZoneGroup.LEFTARM;
+  array<HitZone> zones={};GetHitZonesOfGroupFromOwner(group,zones);
+  foreach(HitZone zone:zones)if(zone && zone.GetDamageState()==EDamageState.DESTROYED)return true;
+  return false;
+ }
+ bool BCMM_RepairNativeArm(bool left)
+ {
+  if(!BCMM_IsAuthority() || !BCMM_NativeArmFractured(left))return false;
+  ECharacterHitZoneGroup group=ECharacterHitZoneGroup.RIGHTARM;
+  if(left)group=ECharacterHitZoneGroup.LEFTARM;
+  array<HitZone> zones={};GetHitZonesOfGroupFromOwner(group,zones);
+  foreach(HitZone zone:zones)if(zone)zone.SetHealth(zone.GetMaxHealth());
+  UpdateCharacterGroupDamage(group);
+  BCMM_VisualStatusBridge.Publish(this);
+  return true;
  }
  void BCMM_RepairNativeLeg(bool left)
  {
@@ -168,7 +223,16 @@ modded class SCR_CharacterDamageManagerComponent
  }
  protected ref array<IEntity> m_BCMMRecordedEquipment = {};
  protected bool m_BCMMEquipmentFrozen;
+ protected vector m_BCMMGearLastPosition;
+ protected bool m_BCMMGearPositionKnown;
+ bool BCMM_WithinRecoveryRange(IEntity item)
+ {
+  if(!item)return false;
+  float reach=BCMM_BaggingOperation.Setting("deathEquipmentRecoveryRangeMetres");
+  return vector.Distance(item.GetOrigin(),GetOwner().GetOrigin())<=reach || (m_BCMMGearPositionKnown && vector.Distance(item.GetOrigin(),m_BCMMGearLastPosition)<=reach);
+ }
  protected bool m_BCMMWasUnconscious;
+ protected float m_BCMMDownSince;
  void BCMM_CopyDeathEquipment(notnull array<IEntity> output)
  {
   if (Replication.IsServer()) output.Copy(m_BCMMRecordedEquipment);
@@ -187,13 +251,18 @@ modded class SCR_CharacterDamageManagerComponent
    InventoryItemComponent component = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
    if (component && component.GetParentSlot() && component.GetParentSlot().GetStorage() && component.GetParentSlot().GetStorage().GetOwner() == GetOwner()) roots.Insert(item);
   }
+  if (!preserveUnconsciousDrops)
+  {
+   m_BCMMGearLastPosition=GetOwner().GetOrigin();
+   m_BCMMGearPositionKnown=true;
+  }
   if (preserveUnconsciousDrops)
   {
    foreach (IEntity previous : m_BCMMRecordedEquipment)
    {
     if (!previous || roots.Contains(previous)) continue;
     InventoryItemComponent component = InventoryItemComponent.Cast(previous.FindComponent(InventoryItemComponent));
-    if (component && !component.GetParentSlot() && vector.Distance(previous.GetOrigin(), GetOwner().GetOrigin()) <= BCMM_BaggingOperation.Setting("deathEquipmentRecoveryRangeMetres")) roots.Insert(previous);
+    if (component && !component.GetParentSlot() && BCMM_WithinRecoveryRange(previous)) roots.Insert(previous);
    }
   }
   m_BCMMRecordedEquipment.Copy(roots);
@@ -211,6 +280,7 @@ modded class SCR_CharacterDamageManagerComponent
  [RplProp(onRplName: "BCMM_RefreshConsciousness")] protected bool m_BCMMDepleted;
  [RplProp(onRplName: "BCMM_RefreshConsciousness")] protected bool m_BCMMCritical;
  [RplProp()] protected bool m_BCMMDeathPermitted;
+ [RplProp(onRplName: "BCMM_RefreshConsciousness")] protected bool m_BCMMSedated;
  protected bool m_BCMMMonitorQueued;
  protected float m_BCMMLastPhysiologyTime;
  protected bool m_BCMMUpdating;
@@ -258,6 +328,7 @@ modded class SCR_CharacterDamageManagerComponent
   m_BCMMNativeWounds.Clear();
   m_BCMMRecordedEquipment.Clear();
   m_BCMMEquipmentFrozen = false;
+  m_BCMMGearPositionKnown = false;
   m_BCMMWasUnconscious = false;
   m_BCMMPainAim = 0;
   m_BCMMOxygen = 0.98;
@@ -265,6 +336,8 @@ modded class SCR_CharacterDamageManagerComponent
   m_BCMMPulse = m_BCMMClinicalSettings.Get("normalHeartRate");
   m_BCMMPressure = m_BCMMClinicalSettings.Get("normalSystolicPressure");
   m_BCMMArrest = false;
+  BCMM_PublishCompressionPulse();
+  m_BCMMSedated = false;
   m_BCMMHypoxic = false;
   BCMM_PublishFractures();
   super.FullHeal(ignoreHealingDOT);
@@ -274,6 +347,11 @@ modded class SCR_CharacterDamageManagerComponent
  }
  protected void BCMM_RefreshConsciousness() { UpdateConsciousness(); }
  override void UpdateConsciousness()
+ {
+  BCMM_UpdateConsciousness();
+ }
+ // Compatibility addons can select the BCM policy when another addon replaces the native hook.
+ void BCMM_UpdateConsciousness()
  {
   if (m_BCMMUpdating || m_BCMMFullHealing) return;
   ChimeraCharacter character = ChimeraCharacter.Cast(GetOwner());
@@ -290,9 +368,10 @@ modded class SCR_CharacterDamageManagerComponent
    if (m_pBloodHitZone)
    {
     SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
-    float grace = 60;
+    float grace = 300;
     if (mode) grace = mode.BCMM_ReadSetting("bloodDepletionGraceSeconds");
-    bool expired = m_BCMMDepletion.Observe(BCMM_Now(), Math.Max(0, m_pBloodHitZone.GetHealth()), grace);
+    float deathClockRate = BCMM_MedicalFacilityComponent.DeathClockScale(GetOwner());
+    bool expired = m_BCMMDepletion.Observe(BCMM_Now(), Math.Max(0, m_pBloodHitZone.GetHealth()), grace, deathClockRate * m_BCMMPatient.Medication.StabilisationScale(m_BCMMClinicalSettings));
     bool depleted = m_BCMMDepletion.IsActive();
     changed = changed || depleted != m_BCMMDepleted;
     m_BCMMDepleted = depleted;
@@ -315,10 +394,12 @@ modded class SCR_CharacterDamageManagerComponent
     GetGame().GetCallqueue().CallLater(BCMM_Monitor, 100);
    }
   }
-  bool unconscious = m_BCMMDepleted || m_BCMMCritical || m_BCMMArrest || m_BCMMHypoxic || ShouldBeUnconscious();
+  bool unconscious = m_BCMMSedated || m_BCMMDepleted || m_BCMMCritical || m_BCMMArrest || m_BCMMHypoxic || ShouldBeUnconscious();
   if (BCMM_IsAuthority() && unconscious && !m_BCMMWasUnconscious)
   {
    BCMM_RememberEquipment(false);
+   m_BCMMPatient.InRecoveryPosition=false;
+   m_BCMMDownSince = BCMM_Now();
    BCMM_WeaponRetention.BeforeUnconscious(GetOwner());
   }
   m_BCMMWasUnconscious = unconscious;
@@ -339,6 +420,23 @@ modded class SCR_CharacterDamageManagerComponent
 
  float BCMM_OxygenSaturation() { return m_BCMMOxygen; }
  float BCMM_RespiratoryRate() { return m_BCMMRespiratoryRate; }
+ [RplProp()] protected bool m_BCMMCompressionPulse;
+ bool BCMM_CompressionPulse() { return m_BCMMCompressionPulse; }
+ float BCMM_OximeterPulse()
+ {
+  if (m_BCMMCompressionPulse) return 110;
+  if (BCMM_InCardiacArrest()) return 0;
+  return BCMM_Pulse();
+ }
+ void BCMM_PublishCompressionPulse()
+ {
+  if (!BCMM_IsAuthority()) return;
+  BCMM_Patient patient = BCMM_GetPatient();
+  bool pulse = !patient.Terminal && !patient.HasSpontaneousCirculation && patient.HasCompressions();
+  if (pulse == m_BCMMCompressionPulse) return;
+  m_BCMMCompressionPulse = pulse;
+  Replication.BumpMe();
+ }
  float BCMM_Pulse() { return m_BCMMPulse; }
  float BCMM_SystolicPressure() { return m_BCMMPressure; }
  bool BCMM_InCardiacArrest() { return m_BCMMArrest; }
@@ -353,7 +451,7 @@ modded class SCR_CharacterDamageManagerComponent
    if (m_BCMMPatient.Equipment.AirwayAdjunct) m_BCMMPatient.Equipment.AirwayAdjunct = false;
    return;
   }
-  if (m_BCMMClinicalSettings.Get("automaticUnconsciousAirwayObstruction") > 0.5 && !m_BCMMPatient.Equipment.AirwayAdjunct && m_BCMMPatient.Airway == BCMM_AirwayCondition.PATENT)
+  if (!m_BCMMPatient.Medication.IsSedated() && m_BCMMClinicalSettings.Get("automaticUnconsciousAirwayObstruction") > 0.5 && !m_BCMMPatient.Equipment.AirwayAdjunct && m_BCMMPatient.Airway == BCMM_AirwayCondition.PATENT)
    m_BCMMPatient.Airway = BCMM_AirwayCondition.SOFT_TISSUE_OBSTRUCTION;
  }
  protected void BCMM_PhysiologyTick()
@@ -364,6 +462,8 @@ modded class SCR_CharacterDamageManagerComponent
   float now = BCMM_Now();
   float elapsed = Math.Max(0, now - m_BCMMLastPhysiologyTime);
   m_BCMMLastPhysiologyTime = now;
+  m_BCMMPatient.DeathClockRate = BCMM_MedicalFacilityComponent.DeathClockScale(GetOwner());
+  if(m_BCMMWasUnconscious)m_BCMMDownSince+=elapsed*(1-m_BCMMPatient.DeathClockRate);
   ChimeraCharacter equipmentOwner = ChimeraCharacter.Cast(GetOwner());
   if (equipmentOwner && !m_BCMMWasUnconscious && !equipmentOwner.GetCharacterController().IsUnconscious()) BCMM_RememberEquipment(false);
   BCMM_PublishFractures();
@@ -377,7 +477,8 @@ modded class SCR_CharacterDamageManagerComponent
     bool facility=m_BCMMClinicalSettings.Get("componentRecoveryRequiresFacility")<0.5 || BCMM_MedicalFacilityComponent.Supports(GetOwner(),GetOwner());
     m_BCMMPatient.BCMM_AdvanceComponentRecovery(elapsed,bloodFraction,facility,m_BCMMClinicalSettings);
    }
-   float redistributed=m_BCMMPatient.AdvancePhysiology(elapsed,bloodFraction,m_BCMMClinicalSettings);
+   bool rescueWindowElapsed = m_BCMMWasUnconscious && now - m_BCMMDownSince >= m_BCMMClinicalSettings.Get("bloodDepletionGraceSeconds");
+   float redistributed=m_BCMMPatient.AdvancePhysiology(elapsed,bloodFraction,m_BCMMClinicalSettings,rescueWindowElapsed);
    if(redistributed>0) { m_pBloodHitZone.SetHealth(Math.Max(0,m_pBloodHitZone.GetHealth()-redistributed*m_pBloodHitZone.GetMaxHealth())); }
   }
   if (m_BCMMPatient.Terminal)
@@ -391,14 +492,17 @@ modded class SCR_CharacterDamageManagerComponent
   bool arrest = !m_BCMMPatient.HasSpontaneousCirculation;
   bool hypoxic = m_BCMMPatient.OxygenSaturation < m_BCMMClinicalSettings.Get("unconsciousOxygenFraction") || m_BCMMPatient.OxygenDeliveryFraction<m_BCMMClinicalSettings.Get("recoveryOxygenDeliveryFraction");
   float painAim = m_BCMMPatient.Medication.Pain * 0.01 * m_BCMMClinicalSettings.Get("painAimingPenalty");
-  bool changed = Math.AbsFloat(m_BCMMRespiratoryRate-m_BCMMPatient.RespiratoryRate)>0.1 || Math.AbsFloat(m_BCMMPainAim - painAim) > 0.001 || hypoxic != m_BCMMHypoxic || arrest != m_BCMMArrest || Math.AbsFloat(m_BCMMOxygen - m_BCMMPatient.OxygenSaturation) > 0.001 || Math.AbsFloat(m_BCMMPulse - m_BCMMPatient.HeartRate) > 0.1 || Math.AbsFloat(m_BCMMPressure - m_BCMMPatient.SystolicPressure) > 0.1;
+  bool sedated = m_BCMMPatient.Medication.IsSedated();
+  bool changed = sedated != m_BCMMSedated || Math.AbsFloat(m_BCMMRespiratoryRate-m_BCMMPatient.RespiratoryRate)>0.1 || Math.AbsFloat(m_BCMMPainAim - painAim) > 0.001 || hypoxic != m_BCMMHypoxic || arrest != m_BCMMArrest || Math.AbsFloat(m_BCMMOxygen - m_BCMMPatient.OxygenSaturation) > 0.001 || Math.AbsFloat(m_BCMMPulse - m_BCMMPatient.HeartRate) > 0.1 || Math.AbsFloat(m_BCMMPressure - m_BCMMPatient.SystolicPressure) > 0.1;
   m_BCMMPainAim = painAim;
   BCMM_ApplyPainHandling();
   m_BCMMRespiratoryRate=m_BCMMPatient.RespiratoryRate;
   m_BCMMOxygen = m_BCMMPatient.OxygenSaturation;
   m_BCMMPulse = m_BCMMPatient.HeartRate;
   m_BCMMPressure = m_BCMMPatient.SystolicPressure;
+  m_BCMMSedated = sedated;
   m_BCMMArrest = arrest;
+  BCMM_PublishCompressionPulse();
   m_BCMMHypoxic = hypoxic;
   if (changed) Replication.BumpMe();
   UpdateConsciousness();
@@ -471,21 +575,30 @@ modded class SCR_CharacterDamageManagerComponent
   UpdateConsciousness();
  }
  // Native death can synchronously deliver damage and health callbacks.
+ protected bool m_BCMMResolvingKill;
  protected void BCMM_KillNative(Instigator instigator)
  {
+  if (m_BCMMResolvingKill) return;
+  m_BCMMResolvingKill = true;
   bool wasUpdating=m_BCMMUpdating;m_BCMMUpdating=true;
   BCMM_FreezeEquipment();super.Kill(instigator);
   m_BCMMUpdating=wasUpdating;
+  m_BCMMResolvingKill = false;
  }
  override void Kill(notnull Instigator instigator)
  {
-  if (!BCMM_IsAuthority()) return;
+  if (!BCMM_IsAuthority() || m_BCMMResolvingKill || IsDestroyed()) return;
   if (m_BCMMDeathPermitted)
   {
    BCMM_KillNative(instigator);
    return;
   }
+  // ForceUnconsciousness emits damage. Other mods can call Kill again
+  // from that synchronous damage/consciousness callback.
+  m_BCMMResolvingKill = true;
   ForceUnconsciousness();
+  m_BCMMResolvingKill = false;
+  if (m_BCMMDeathPermitted && !IsDestroyed()) BCMM_KillNative(instigator);
  }
  override void OnPostInit(IEntity owner)
  {

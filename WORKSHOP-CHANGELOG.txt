@@ -1,4 +1,69 @@
-BCM Medical — Player Beta Update
+BCM Medical — 0.0.12 — published 30 November 2026
+
+- Updated chest-seal, BVM and retained FAST IO visuals.
+- Updated CPR animation completion for Reforger 1.9.0.42.
+- Fixed collision-material references on packed BVM and chest-seal pouches.
+- Updated player guidance for sealed body bags, CPR pulse displays, finite fluids, CCPs and medic qualification.
+- Prepared a custom licence for original BCM code/assets, preserving third-party terms; the 0.0.12 upload retains APL-ND.
+- Completed local, loopback multiplayer and packed-build validation for this candidate.
+
+Special thanks to Tarpley for providing the chest seal and BVM assets, and Vamp for providing the FAST IO assets. Thank you both for your contributions to BCM Medical.
+
+Published by the owner. Actual publisher payload and scoped validation: Docs/PUBLISHED-0.0.12-20261130.md. The uploaded manifest uses APL-ND; the custom original-BCM notice was prepared but not selected.
+
+BCM Medical — Reforger 1.9 — 15 November 2026
+
+- Restored the mouse cursor and click controls in the medical menu.
+- Added the GM-placeable BCM Medical Examination Board. The exam runs five fixed casualty scenarios, with four saves required to pass. Other players can assist, and the player who starts the exam earns the qualification.
+- The server records successful exams by Reforger identity and restores the BCM medic role when qualified players reconnect or change loadouts. The pass JSON can be copied to another server running this build.
+
+BCM Medical — Reforger 1.9 — 14 November 2026
+
+- Press H to open or close the medical menu. Escape also closes it. Drag and Carry close the menu when selected, and J releases a dragged casualty.
+- CPR stops on movement input. W was verified in a local multiplayer test. The revised animation widens the kneeling stance while retaining hand contact and compression motion.
+- Blood, plasma and saline attach to the upper right arm. The line keeps running while another player treats the casualty. Both blood bag sizes and both plasma bag sizes retain the remaining fluid on disconnect.
+- A deployed stretcher provides a casualty collection point with configurable treatment speed, bleeding reduction and survival time. The medic can switch the blue or red light, and connected players see the change.
+- A nearby player can no longer interrupt self-administered tablets by blocking the sight trace. Moving during the dose still cancels it without consuming the tablet.
+- Verified the casualty guide, concurrent care, stretcher transport, GM catalogue placement, and saved-world restart in local multiplayer. The separate clinical model passed 472 progressive scenarios.
+
+Stretcher follow-up — 6 November 2026
+- Portable stretcher reduced to 50% size; deployed stretcher remains full-size.
+- Retained medic-only deployment and added a dedicated deployment interaction context.
+- Added clear instructions to drop the packed stretcher before deploying; deployment remains 30 seconds.
+- Changed the shared stretcher material to olive military green.
+
+BCM Medical â€” Reforger 1.9 Dedicated Server Test Candidate â€” 6 November 2026
+
+- Casualty-specific training guide: exact wounds, internal bleeding, affected chest side, cannula location, recovery blockers and ordered treatment steps.
+- Guide removes completed treatments and explains repeated BVM support, blood replacement and two-medic priorities during cardiac arrest.
+- Blood drips can run from a nearby medic's kit when the casualty has no storage space. Leaving range disconnects the line; partial bags retain their remaining contents.
+- Added internal-bleeding surgery to arm and leg menus.
+- Added definitive left/right arm fracture surgery with facility and selected-region checks.
+- Stretcher patients return to a supine position after later animation changes, keeping CPR available when appropriate.
+- Updated casualty dragging to follow player movement without forcing the player to turn.
+- Restored casualty controller collision after carrying/dragging ends.
+- GM Lives dropdown shows remaining lives and refreshes joining/leaving players.
+- Preserved previous settings when migrating to the newer settings schema.
+
+Validation
+Released 1.9.0.37: 1,811 automated checks passed, including wound pairs and mixed arrest/airway/chest/blood/medication cases.
+Local Arland dedicated-server tests used two medic clients and a third player casualty. Ground and stretcher mixed-injury rescues returned a pulse and consciousness; subsequent surgery closed wounds and repaired internal bleeding.
+This is a dedicated-server test candidate. Arbitrary server mod combinations and every timing/severity/configuration combination are not certified. Final guide wording/order was verified by automated checks; the last three-client rescue used the same gameplay code with the preceding guide wording.
+Nothing was published by the preparation process.
+
+Historical changelog follows (dated results retain their original scope)
+
+BCM Medical â€” Reforger 1.9 Player Test Build â€” 5 November 2026
+- Prepared with released Reforger/Workbench 1.9.0.37.
+- Added the approved crouch-reference CPR animation, with fixed knees/feet and larger torso-only compressions.
+- Updated CPR exit handling for 1.9.
+- Includes the existing medical UI, lives administration, equipment and casualty transport changes below.
+
+Testing status
+Local dedicated-server visual checks used two rendered player clients. This is a player-test candidate; a complete uninterrupted regression run of the final build remains outstanding. CPR hand placement will receive further tuning.
+
+Previous beta changes
+BCM Medical â€” Player Beta Update
 - H now opens and closes the medical menu.
 - Improved treatment completion, cancellation feedback and procedure progress displays.
 - Retained examination findings when switching patients.

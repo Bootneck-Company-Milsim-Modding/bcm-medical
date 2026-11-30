@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{E8DD5DCA5C1263B7}Assets/Medical/PlasmaBag/Data/BCMM_PrintedLabel_BCR.edds"
+ Configurations {
+  PNGResourceClass PC : "{EAB5DE3219F9CBA8}Configs/System/ResourceTypes/PC/TextureColorMap.conf" {
+  }
+  PNGResourceClass HEADLESS : PC {
+  }
+  PNGResourceClass XBOX_SERIES : PC {
+  }
+  PNGResourceClass PS5 : PC {
+  }
+  PNGResourceClass XBOX_ONE : PC {
+  }
+  PNGResourceClass PS4 : PC {
+  }
+ }
+}

@@ -1,5 +1,19 @@
 # Supplied medical assets
 
+## Licence review update — 30 November 2026
+
+The [asset licence/receipt review](ASSET-LICENCE-REVIEW-20261130.md) supersedes earlier receipt gaps where evidence was recovered: nine CGTrader paid items are now verified from a purchase confirmation, and the nested 17 November handoff records independently created FAST1/retained FAST1, PocketBVM and HyFin art. Several other donor rights remain unresolved. Use the [third-party notices](../THIRD-PARTY-NOTICES.md) with the original-BCM-only [licence](../LICENSE.txt); do not assign third-party or earlier valid grants to the custom licence.
+
+## Release inventory note — 30 November 2026
+
+Current runtime assets and release evidence are tracked in [release status](RELEASE-STATUS-20261130.md). Development downloads, import tools and source inventories were moved outside the publishable addon; use QA-ARCHIVE-LOCATION.txt rather than the historical .checks paths below.
+
+The newer FAST IO and Guedel runtime conversions are under Assets/Medical/FastIO and Assets/Medical/Guedel. The supplied exports remain in the corresponding Downloads folders. Those reviewed export folders contain FBX and texture files, with no accompanying receipt or licence text recovered in this review. The source credits and embedded terms below are retained; validation and packaging do not establish additional redistribution permission.
+
+The current blood/plasma bags have separate capacities and printed labels; the older temporary-material notes below describe earlier imports. On 30 November the packed PocketBVM and HyFin pouch collider references were repaired to use the same valid base-game fabric material as the existing medical props. Their mesh appearance and source authorship were not redesigned.
+
+## Historical source records
+
 The source inventory records archive hashes and individual files from the supplied Mod Assets.zip. Original downloads remain in ignored `.checks/vendor-medical`; the runtime uses converted models and packed native textures.
 
 ## Current selection

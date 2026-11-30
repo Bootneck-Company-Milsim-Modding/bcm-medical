@@ -1,0 +1,34 @@
+MetaFileClass {
+ Name "{C339B0EAC39646D8}Assets/Medical/RetainedFAST1/FAST1_Retained_Installed.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6AED045FF6F28BC3}" {
+     SourceMaterial "FAST1_Retained_Surface"
+     AssignedMaterial "{BFB2D041B4911BF0}Assets/Medical/RetainedFAST1/Data/FAST1_Retained_Surface.emat"
+    }
+    MaterialAssignClass "{6AED045FF6F28BD6}" {
+     SourceMaterial "FAST1_Retained_ClearCover"
+     AssignedMaterial "{8E513C6A721BE90B}Assets/Medical/RetainedFAST1/Data/FAST1_Retained_ClearCover.emat"
+    }
+   }
+   MeshParams {
+    MeshParam FAST1_Retained {
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.16 LTS"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+ }
+}

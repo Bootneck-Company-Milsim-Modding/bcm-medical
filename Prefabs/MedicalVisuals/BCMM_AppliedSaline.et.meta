@@ -1,0 +1,1 @@
+MetaFileClass { Name "{80CE6D6A13FE227B}Prefabs/MedicalVisuals/BCMM_AppliedSaline.et" Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} } }

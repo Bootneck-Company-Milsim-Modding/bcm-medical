@@ -8,7 +8,25 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
  protected IEntity m_Actor;
  protected IEntity m_Target;
  protected IEntity m_Kit;
+ protected ResourceName m_ConsumedPrefab;
+ protected vector m_SupplyPosition;
+ protected bool RestoreUnusedSupply() { return true; }
+ protected void ReturnUnusedSupply()
+ {
+  if(!RestoreUnusedSupply() || m_ConsumedPrefab.IsEmpty()) return;
+  Resource resource=Resource.Load(m_ConsumedPrefab);
+  if(!resource || !resource.IsValid()) { Print("BCMM: cannot restore unused supply "+m_ConsumedPrefab,LogLevel.ERROR); return; }
+  EntitySpawnParams params=new EntitySpawnParams();
+  params.TransformMode=ETransformMode.WORLD;
+  params.Transform[3]=m_SupplyPosition;
+  IEntity returned=GetGame().SpawnEntityPrefab(resource,GetGame().GetWorld(),params);
+  if(!returned) { Print("BCMM: unused supply restoration failed "+m_ConsumedPrefab,LogLevel.ERROR); return; }
+  if(m_Inventory) m_Inventory.TryInsertItem(returned);
+  if(m_Player) m_Player.BCMM_TreatmentFeedback("Treatment no longer needed; unused supply returned to its source, or placed beside it if storage is unavailable.");
+ }
+
  protected SCR_PlayerController m_Player;
+ protected int m_PerformerPlayerId;
  protected InventoryStorageManagerComponent m_Inventory;
  protected bool m_Left;
  protected bool m_Consuming;
@@ -38,7 +56,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   if (!inventory) return null;
   array<IEntity> items = {};
   inventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
-  foreach (IEntity item : items) if (item && item.FindComponent(BCMM_SplintItemComponent)) return item;
+  foreach (IEntity item : items) if (item && !IsReservedSupply(item) && item.FindComponent(BCMM_SplintItemComponent)) return item;
   return null;
  }
  static bool Eligible(IEntity target, bool left)
@@ -61,7 +79,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   if (!Replication.IsServer()) return false;
   if (player && player.GetControlledEntity() != actor) return false;
   if (!BCMM_TreatmentAccess.CanReach(actor, target) || !Eligible(target, left)) return false;
-  IEntity kit = FindKit(actor);
+  IEntity kit = FindKit(SCR_PlayerController.BCMM_KitOwner(player,actor,target));
   if (!kit) return false;
   BCMM_SplintTreatment treatment = new BCMM_SplintTreatment();
   treatment.m_Left = left;
@@ -103,7 +121,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
  static bool IsBusy(IEntity actor, IEntity patient)
  {
   foreach (BCMM_SplintTreatment operation : s_Active)
-   if (operation.m_Actor == actor || operation.m_Target == patient) return true;
+   if (operation.m_Actor == actor) return true;
   return false;
  }
  protected static bool StartOperation(BCMM_SplintTreatment treatment, IEntity actor, IEntity target, IEntity kit, float seconds, SCR_PlayerController player)
@@ -111,18 +129,25 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   if(BCMM_LivingTransport.ForParticipant(actor) || BCMM_LivingTransport.ForParticipant(target))return false;
   if (ChimeraCharacter.Cast(actor).GetCharacterController().IsUsingItem()) return false;
   foreach (BCMM_SplintTreatment operation : s_Active)
-   if (operation.m_Actor == actor || operation.m_Target == target || (kit && operation.m_Kit == kit)) return false;
-  seconds = BCMM_MedicRole.Duration(actor, seconds);
+   if (operation.m_Actor == actor || (kit && operation.m_Kit == kit)) return false;
+  BCMM_TreatmentAccess.LowerWeapon(ChimeraCharacter.Cast(actor));
+  seconds = BCMM_MedicRole.Duration(actor, seconds, target);
   treatment.m_Actor = actor;
   treatment.m_Target = target;
   treatment.m_Player = player;
+  if (player) treatment.m_PerformerPlayerId = player.GetPlayerId();
   treatment.m_Kit = kit;
-  treatment.m_Inventory = InventoryStorageManagerComponent.Cast(actor.FindComponent(InventoryStorageManagerComponent));
+  IEntity sourceOwner = SCR_PlayerController.BCMM_KitOwner(player,actor,target);
+  treatment.m_Inventory = InventoryStorageManagerComponent.Cast(sourceOwner.FindComponent(InventoryStorageManagerComponent));
   treatment.m_StartPosition = actor.GetOrigin();
   treatment.m_Deadline = GetGame().GetWorld().GetWorldTime() * 0.001 + seconds;
   treatment.m_Duration = seconds;
   // Snapshot presentation once. Live GM edits must not alter an active procedure.
-  treatment.m_UsesAnimation = treatment.RequiresNativeAnimation();
+  treatment.m_UsesAnimation = sourceOwner == actor && treatment.RequiresNativeAnimation();
+  // Native consumable clips have a fixed entry/exit phase. For accelerated
+  // procedures shorter than that phase, use the same authoritative progress
+  // presentation as patient-kit treatment so completion matches the timer.
+  if(seconds<3) treatment.m_UsesAnimation=false;
   if (kit && BCMM_TreatmentAccess.Setting("fieldProcedureProgressOnly") > 0.5)
   {
    if (kit.FindComponent(BCMM_SplintItemComponent) || kit.FindComponent(BCMM_SurgeryKitComponent) || kit.FindComponent(BCMM_SutureKitComponent)) treatment.m_UsesAnimation = false;
@@ -150,7 +175,16 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
  protected string ProcedureName() { return "Splint application"; }
  protected bool StillEligible() { return Eligible(m_Target, m_Left); }
  protected bool RequiresInventorySupply(){return true;}
- protected bool RequiresNativeAnimation(){return true;}
+ protected bool RequiresNativeAnimation()
+ {
+  // Saline storage can keep the native patient-side consumable animation
+  // occupied. Keep splinting timed and interruptible without that animation.
+  if(!m_Kit || !m_Kit.FindComponent(BCMM_SplintItemComponent))return true;
+  BCMM_FluidLineSession line=BCMM_FluidLineSession.ForPatient(m_Target);
+  if(!line || !line.Source())return true;
+  BCMM_EquipmentItemComponent source=BCMM_EquipmentItemComponent.Cast(line.Source().FindComponent(BCMM_EquipmentItemComponent));
+  return !source || source.FluidKind()!=BCMM_FluidKind.SALINE;
+ }
  protected bool Valid()
  {
   if (!m_Actor || !m_Target) return Invalid("performer or patient no longer exists");
@@ -161,7 +195,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   if (!BCMM_TreatmentAccess.CanReach(m_Actor, m_Target)) return Invalid("patient out of reach, obstructed, or performer unable to treat");
   if (!StillEligible()) return Invalid("patient condition, role or device eligibility changed");
   ChimeraCharacter actor = ChimeraCharacter.Cast(m_Actor);
-  if (actor.GetCharacterController().IsWeaponRaised()) return Invalid("weapon raised");
+  BCMM_TreatmentAccess.LowerWeapon(actor);
   if (!m_FieldClip.IsEmpty() && !BCMM_FieldClips.Supported(m_FieldClip,m_Actor,m_Target)) return Invalid("procedure pose no longer supported");
   if (actor.GetCharacterController().IsUsingItem() && !held) return Invalid("another item action is active");
   if (vector.Distance(m_Actor.GetOrigin(), m_StartPosition) > BCMM_TreatmentAccess.Setting("treatmentMovementToleranceMetres")) return Invalid("performer moved too far");
@@ -174,7 +208,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   {
    string diagnostic;
    if (System.GetCLIParam("bcmmFieldProceduresRuntime", diagnostic)) PrintFormat("BCMM_FIELD_ABORT kind=%1 kit=%2 inventory=%3 reach=%4 ground=%5 drift=%6 eligible=%7", m_FieldClip, m_Kit != null, m_Inventory && m_Inventory.Contains(m_Kit), BCMM_TreatmentAccess.CanReach(m_Actor, m_Target), BCMM_FieldClips.IsGroundPatient(m_Target), vector.Distance(m_Actor.GetOrigin(), m_StartPosition), StillEligible());
-   PrintFormat("BCMM_PROCEDURE_CANCEL token=%1 action=%2 reason=%3", m_ProcedureToken, ProcedureName(), m_InvalidReason);
+   PrintFormat("BCMM_PROCEDURE_CANCEL token=%1 player=%4 action=%2 reason=%3", m_ProcedureToken, ProcedureName(), m_InvalidReason, m_PerformerPlayerId);
    if (m_Player) m_Player.BCMM_TreatmentFeedback(ProcedureName() + " cancelled: " + m_InvalidReason + ".");
    Finish();
    return;
@@ -207,7 +241,7 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
   {
    string reason = "native animation did not start";
    if (m_AnimationObserved) reason = "native animation ended without completion";
-   PrintFormat("BCMM_PROCEDURE_CANCEL token=%1 action=%2 reason=%3", m_ProcedureToken, ProcedureName(), reason);
+   PrintFormat("BCMM_PROCEDURE_CANCEL token=%1 player=%4 action=%2 reason=%3", m_ProcedureToken, ProcedureName(), reason, m_PerformerPlayerId);
    if (m_Player) m_Player.BCMM_TreatmentFeedback(ProcedureName() + " cancelled: " + reason + ".");
    Finish();
    return;
@@ -218,19 +252,33 @@ class BCMM_SplintTreatment : ScriptedInventoryOperationCallback
    GetGame().GetCallqueue().CallLater(CheckProgress, 100);
    return;
   }
+  // Serialize only the brief inventory commit, not the treatment itself.
+  // A second medic revalidates after the first commit changes the patient.
+  foreach(BCMM_SplintTreatment committing:s_Active)
+  {
+   if(committing!=this && committing.m_Target==m_Target && committing.m_Consuming && !committing.m_Finished)
+   { GetGame().GetCallqueue().CallLater(CheckProgress,100); return; }
+  }
   m_Consuming = true;
   if (!ConsumesKit()) { ApplyProcedure(); Finish(); return; }
+  // Release the held gadget while the source entity still exists.
+  if(m_UsesAnimation) BCMM_ProcedureAnimation.End(m_Player,m_Actor,m_Kit,m_ProcedureToken);
+  if(m_Kit && m_Kit.GetPrefabData()) m_ConsumedPrefab=m_Kit.GetPrefabData().GetPrefabName();
+  if(m_Inventory && m_Inventory.GetOwner()) m_SupplyPosition=m_Inventory.GetOwner().GetOrigin()+"0 0.2 0";
+  else m_SupplyPosition=m_StartPosition;
   if (!m_Inventory.TryDeleteItem(m_Kit, this) && !m_Finished) Finish();
  }
  override protected void OnComplete()
  {
   if (m_Finished || !m_Consuming) return;
   bool controlled = !m_Player || m_Player.GetControlledEntity() == m_Actor;
-  if (controlled && BCMM_TreatmentAccess.CanReach(m_Actor, m_Target) && StillEligible())
+  bool applied;
+  if (m_Actor && m_Target && controlled && BCMM_TreatmentAccess.CanReach(m_Actor, m_Target) && StillEligible())
   {
-   ChimeraCharacter actor = ChimeraCharacter.Cast(m_Actor);
-   if (!actor.GetCharacterController().IsWeaponRaised() && vector.Distance(m_Actor.GetOrigin(), m_StartPosition) <= BCMM_TreatmentAccess.Setting("treatmentMovementToleranceMetres")) ApplyProcedure();
+   if (vector.Distance(m_Actor.GetOrigin(), m_StartPosition) <= BCMM_TreatmentAccess.Setting("treatmentMovementToleranceMetres"))
+   { ApplyProcedure(); applied=true; }
   }
+  if(!applied) ReturnUnusedSupply();
   Finish();
  }
  protected void AdvanceProcedure(float now) {} // Authority-only progress; ordinary procedures remain atomic.
@@ -340,8 +388,7 @@ modded class SCR_PlayerController
  [RplRpc(RplChannel.Reliable, RplRcver.Owner)]
  protected void BCMM_ReceiveTreatmentFeedback(string message)
  {
-  SCR_PopUpNotification notification = SCR_PopUpNotification.GetInstance();
-  if (notification) notification.PopupMsg(message, duration: 5);
+  BCMM_ProcedureHUD.Notify(message);
  }
  void BCMM_RequestSplint(IEntity target, bool left)
  {

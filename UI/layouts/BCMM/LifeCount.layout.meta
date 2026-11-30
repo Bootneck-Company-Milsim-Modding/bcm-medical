@@ -1,0 +1,1 @@
+MetaFileClass { Name "{E8A14F913027FD99}UI/layouts/BCMM/LifeCount.layout" Configurations { LayoutResourceClass PC {} LayoutResourceClass HEADLESS : PC {} } }

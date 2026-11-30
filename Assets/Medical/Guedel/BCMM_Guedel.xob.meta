@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{BE22351656384626}Assets/Medical/Guedel/BCMM_Guedel.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{9AA7E85D389143A9}" {
+     SourceMaterial "Tube"
+     AssignedMaterial "{8DB49138F7ED4049}Assets/Medical/Guedel/Data/Tube.emat"
+    }
+    MaterialAssignClass "{6AE8995BF109CDD3}" {
+     SourceMaterial "Mouth_Piece"
+     AssignedMaterial "{95C6F8AFDB3C47C9}Assets/Medical/Guedel/Data/Mouth_Piece.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_Guedel {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_Guedel {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

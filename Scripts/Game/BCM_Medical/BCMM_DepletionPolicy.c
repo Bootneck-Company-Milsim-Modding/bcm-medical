@@ -13,10 +13,12 @@ class BCMM_DepletionPolicy
 
  // A positive reserve set by an unrelated script does not silently rescue the
  // casualty. The authority adapter records delivered fluid separately.
- bool Observe(float nowSeconds, float reserveHealth, float graceSeconds = 60)
+ bool Observe(float nowSeconds, float reserveHealth, float graceSeconds = 300, float clockRate = 1)
  {
   if (!(nowSeconds >= 0) || !(reserveHealth >= 0) || !(graceSeconds > 0)) return m_Expired;
   if (nowSeconds < m_LastTimeSeconds) return m_Expired;
+  if (m_Active && !m_Expired && m_LastTimeSeconds >= 0)
+   m_DeadlineSeconds += (nowSeconds - m_LastTimeSeconds) * (1 - Math.Clamp(clockRate, 0.05, 1));
   m_LastTimeSeconds = nowSeconds;
   if (m_Expired) return true;
   if (!m_Active && reserveHealth <= 0)

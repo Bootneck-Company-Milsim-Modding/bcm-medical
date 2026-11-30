@@ -1,0 +1,1 @@
+MetaFileClass { Name "{4425136F184D68F7}Prefabs/Items/BCMM_Plasma1L.et" Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} } }

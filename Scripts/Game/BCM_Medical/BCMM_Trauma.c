@@ -84,6 +84,9 @@ class BCMM_ProcedureCapabilities
 
 modded class BCMM_Patient
 {
+ // Arm structural damage follows the native hit zones, including save/load and healing.
+ int ArmFractureMask;
+ bool InRecoveryPosition;
  ref BCMM_Fracture LeftLeg = new BCMM_Fracture();
  ref BCMM_Fracture RightLeg = new BCMM_Fracture();
  protected ref array<ref BCMM_InternalBleeding> m_InternalBleeds = {};
@@ -150,11 +153,21 @@ modded class BCMM_Patient
   return true;
  }
  float TotalBloodLostMl() { return m_TotalBloodLostMl; }
- float AdvanceTrauma(float seconds, BCMM_Activity activity, notnull BCMM_Settings settings)
+ bool StableWhileDown(bool down, BCMM_Activity activity, notnull BCMM_Settings settings)
+ {
+  if (!down || activity != BCMM_Activity.RESTING || Terminal || !HasSpontaneousCirculation || RespiratoryRate <= 0 || Airway != BCMM_AirwayCondition.PATENT) return false;
+  if (LeftChest.Tension || RightChest.Tension || OxygenDeliveryFraction < settings.Get("recoveryOxygenDeliveryFraction") || OxygenSaturation < settings.Get("unconsciousOxygenFraction") || TotalExternalFlowMlPerSecond() > 0) return false;
+  foreach (BCMM_InternalBleeding source : m_InternalBleeds)
+   if (!source.Repaired && source.RateMlPerSecond > 0) return false;
+  return true;
+ }
+ float AdvanceTrauma(float seconds, BCMM_Activity activity, notnull BCMM_Settings settings, bool down = false)
  {
   if (Terminal || !(seconds > 0)) return 0;
   float loss;
-  foreach (BCMM_Wound wound : m_Wounds) loss += wound.Advance(seconds, activity, settings, Medication.ClotWearScale(settings)*Fluids.DressingWearMultiplier(settings));
+  bool stable = StableWhileDown(down, activity, settings);
+  foreach (BCMM_Wound wound : m_Wounds)
+   if (!stable || !wound.Bandaged) loss += wound.Advance(seconds, activity, settings, Medication.ClotWearScale(settings)*Fluids.DressingWearMultiplier(settings));
   m_TotalBloodLostMl += loss;
   return loss + AdvanceInternalTrauma(seconds, activity, settings);
  }

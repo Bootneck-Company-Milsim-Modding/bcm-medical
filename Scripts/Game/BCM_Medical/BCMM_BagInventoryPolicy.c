@@ -2,22 +2,6 @@
 // never portable personal inventory. Ordinary items retain native checks.
 class BCMM_BagInventoryPolicy
 {
- // Existing inventory UI may outlive the Search action's visibility. Recheck
- // the exact containing bag at the native removal boundary, including nested kit.
- static bool RemovalLocked(IEntity owner)
- {
-  for(int guard=0;owner && guard<64;guard++)
-  {
-   BCMM_BodyBagComponent bag=BCMM_BodyBagComponent.Cast(owner.FindComponent(BCMM_BodyBagComponent));
-   if(bag)
-   {
-    BCMM_BagStorageComponent storage=BCMM_BagStorageComponent.Cast(owner.FindComponent(BCMM_BagStorageComponent));
-    return !bag.Ready() && (!storage || !storage.IsTransferring());
-   }
-   owner=owner.GetParent();
-  }
-  return false;
- }
  static bool VehicleDeposit(BaseInventoryStorageComponent storage)
  {
   if (!storage) return false;
@@ -65,23 +49,13 @@ class BCMM_BagInventoryPolicy
   return name == "{6AB4B3F3FD216001}Prefabs/BodyBags/BCMM_FilledBodyBag.et" || name == "Prefabs/BodyBags/BCMM_FilledBodyBag.et";
  }
 }
-modded class ScriptedBaseInventoryStorageComponent
-{
- // Native caches this override flag: eligibility itself must remain dynamic.
- override bool OnOverrideCanRemoveItem() { return true; }
- override bool CanRemoveItem(IEntity item)
- {
-  if(BCMM_BagInventoryPolicy.RemovalLocked(GetOwner()))return false;
-  return super.CanRemoveItem(item);
- }
-}
 modded class SCR_UniversalInventoryStorageComponent
 {
  override bool CanStoreItem(IEntity item, int slotID)
  {
   BCMM_BodyBagComponent bag;
   if(item)bag=BCMM_BodyBagComponent.Cast(item.FindComponent(BCMM_BodyBagComponent));
-  if(bag && (!bag.Ready() || BCMM_BagSearchSessions.IsSearched(item) || !BCMM_BagInventoryPolicy.VehicleDeposit(this)))return false;
+  if(bag && (!bag.Ready() || !BCMM_BagInventoryPolicy.VehicleDeposit(this)))return false;
   return super.CanStoreItem(item, slotID);
  }
  override bool CanStoreResource(ResourceName resourceName, int slotID)

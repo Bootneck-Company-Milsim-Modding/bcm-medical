@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{D4CE98EB20C4225B}Assets/Medical/PocketBVM/Data/BVM_Surface.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

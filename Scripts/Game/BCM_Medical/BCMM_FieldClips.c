@@ -34,18 +34,12 @@ class BCMM_FieldClips
  {
   ChimeraCharacter patient = ChimeraCharacter.Cast(target);
   if (!actor || !patient || patient.IsInVehicle() || !item) return string.Empty;
-  BCMM_MedicationItemComponent medication=BCMM_MedicationItemComponent.Cast(item.FindComponent(BCMM_MedicationItemComponent));
-  if(medication && medication.Kind==BCMM_MedicationKind.PARACETAMOL && BCMM_TreatmentAccess.Setting("tabletAnimationEnabled")>0.5)
-  {
-   if(actor==target && Supported("TabletSelf",actor,target)) return "TabletSelf";
-   if(actor!=target && Supported("TabletOther",actor,target)) return "TabletOther";
-  }
   if(actor==target) return string.Empty;
   CharacterControllerComponent control = patient.GetCharacterController();
   if (!control.IsUnconscious() && control.GetStance() != ECharacterStance.PRONE) return string.Empty;
-  if (item.FindComponent(BCMM_SplintItemComponent)) return "Splint";
-  if (item.FindComponent(BCMM_SutureKitComponent)) return "Suture";
-  if (item.FindComponent(BCMM_SurgeryKitComponent)) return "Surgery";
+
+
+
   return string.Empty;
  }
  static bool Supported(string kind,IEntity actor,IEntity target)

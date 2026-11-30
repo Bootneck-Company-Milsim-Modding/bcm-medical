@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{A1CF7AC98F7C4772}Assets/Medical/AirwayAdjunct/BCMM_AirwayAdjunct.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{CD62F2E807AE496B}" {
+     SourceMaterial "BCMM_AirwayAdjunct_M0"
+     AssignedMaterial "{DA43AE52E4F5487D}Assets/Medical/AirwayAdjunct/Data/BCMM_AirwayAdjunct_M0.emat"
+    }
+    MaterialAssignClass "{754E0795B5244DEC}" {
+     SourceMaterial "BCMM_AirwayAdjunct_M1"
+     AssignedMaterial "{7F7B22D1CCC447FD}Assets/Medical/AirwayAdjunct/Data/BCMM_AirwayAdjunct_M1.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_AirwayAdjunct {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_AirwayAdjunct {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 0.1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

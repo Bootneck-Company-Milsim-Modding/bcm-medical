@@ -86,8 +86,8 @@ modded class SCR_BaseGameMode
    return false;
   }
   m_BCMMSettings.CopyFrom(candidate);
-  BCMM_SettingsFeedback(manager, "BCM Medical: saved on server.");
   BCMM_PublishSettings();
+  BCMM_SettingsFeedback(manager, "BCM Medical: saved on server.");
   PrintFormat("BCMM settings saved key=%1 value=%2 generation=%3", key, value, m_BCMMSettingsGeneration);
   return true;
  }
@@ -187,5 +187,49 @@ modded class ArmaReforgerScripted
   SCR_BaseGameMode mode=SCR_BaseGameMode.Cast(GetGameMode());
   SCR_PlayerController player=SCR_PlayerController.Cast(GetPlayerController());
   if(mode && player && !mode.BCMM_HasSettingsSnapshot())player.BCMM_RequestSettingsSnapshot();
+ }
+}
+
+class BCMM_LifeCountUI : SCR_BaseEditorAttributeUIComponent
+{
+ protected EditBoxWidget m_Count;
+ protected bool m_UpdatingCount;
+ override protected void ToggleEnable(bool enabled) { super.ToggleEnable(enabled); }
+ override void Init(Widget w, SCR_BaseEditorAttribute attribute)
+ {
+  m_Count = EditBoxWidget.Cast(w.FindAnyWidget("EditBox"));
+  super.Init(w, attribute);
+  SCR_EditBoxComponent editor = SCR_EditBoxComponent.Cast(m_UIComponent);
+  if (editor) editor.m_OnTextChange.Insert(OnCountTextChanged);
+  SetFromVar(attribute.GetVariableOrCopy());
+ }
+ protected void OnCountTextChanged(string input)
+ {
+  OnChangeInternal(m_Count, 0, 0, false);
+ }
+ override void SetFromVar(SCR_BaseEditorAttributeVar var)
+ {
+  if (!m_Count || !var) return;
+  m_UpdatingCount = true;
+  m_Count.SetText(Math.Round(var.GetFloat()).ToString());
+  m_UpdatingCount = false;
+ }
+ override bool OnChangeInternal(Widget w, int x, int y, bool finished)
+ {
+  if (m_UpdatingCount || !m_Count || w != m_Count) return false;
+  string input = m_Count.GetText();
+  int parsed;
+  int count = input.ToInt(0, 0, parsed);
+  SCR_BaseEditorAttributeVar value = GetAttribute().GetVariable(true);
+  if (!value) return false;
+  if (parsed != input.Length() || count < 1 || count > 1001)
+  {
+   if (finished) SetFromVar(value);
+   return false;
+  }
+  if (Math.Round(value.GetFloat()) == count) return false;
+  value.SetFloat(count);
+  AttributeValueChanged();
+  return true;
  }
 }

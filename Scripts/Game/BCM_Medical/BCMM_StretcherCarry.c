@@ -30,6 +30,32 @@ modded class BCMM_StretcherComponent
   super.OnDelete(owner);
  }
  int GripEpoch() { return m_GripEpoch; }
+ protected bool m_Folding;
+ bool CanFold(IEntity actor)
+ {
+  return !m_Folding && ActorCanUse(actor) && m_Patient == RplId.Invalid() && !HasCarriers()
+   && BCMM_MedicRole.Allows(actor, "medicOnlySurgery");
+ }
+ bool Fold(IEntity actor)
+ {
+  if (!Replication.IsServer() || !CanFold(actor)) return false;
+  IEntity owner = GetOwner();
+  EntitySpawnParams placement = new EntitySpawnParams();
+  placement.TransformMode = ETransformMode.WORLD;
+  owner.GetWorldTransform(placement.Transform);
+  placement.Transform[3] = placement.Transform[3] + placement.Transform[1] * 0.15;
+  Resource packed = Resource.Load("{1BEA376429097302}Prefabs/Items/BCMM_FoldedStretcher.et");
+  if (!packed || !packed.IsValid()) return false;
+  m_Folding = true;
+  if (!GetGame().SpawnEntityPrefab(packed, owner.GetWorld(), placement))
+  {
+   m_Folding = false;
+   return false;
+  }
+  // Removing the deployed entity removes the facility and its local light on every peer.
+  RplComponent.DeleteRplEntity(owner, false);
+  return true;
+ }
  bool IsCarried() { return m_Carried; }
  bool HasCarriers() { return m_FrontCarrier != RplId.Invalid() || m_RearCarrier != RplId.Invalid(); }
  bool HasCarrier(IEntity actor)
@@ -135,14 +161,15 @@ modded class BCMM_StretcherComponent
  void AnchorPatient()
  {
   ApplyCarryCollision();
+  SyncOccupantCollision();
   IEntity patient = Patient(); ChimeraCharacter character = ChimeraCharacter.Cast(patient);
   if (!character || !character.GetCharacterController().IsUnconscious()) return;
   RplComponent replication = character.GetRplComponent();
   if (!Replication.IsServer() && replication && !replication.IsOwner()) return;
   vector matrix[4]; GetOwner().GetWorldTransform(matrix);
-  matrix[3] = matrix[3] + matrix[1] * 0.43;
+  matrix[3] = matrix[3] + matrix[1] * PATIENT_HEIGHT;
   // Move the native character/ragdoll state throughout transport, not only its render transform.
-  character.Teleport(matrix);
+  if(m_Carried || vector.Distance(character.GetOrigin(),matrix[3])>0.12) character.Teleport(matrix);
   if(!m_Carried)
   {
    character.GetCharacterController().SetMovement(0,vector.Zero);
@@ -245,9 +272,10 @@ modded class BCMM_StretcherComponent
  bool IsSettling() { return GetGame().GetWorld().GetWorldTime()<m_SettlingUntil; }
  static void UpdateCarriedPatients()
  {
+  BCMM_StretcherCollisionLease.Update();
   foreach (BCMM_StretcherComponent stretcher : s_Stretchers)
   {
-   if(!stretcher) { continue; }
+   if(!stretcher || !stretcher.GetOwner()) { continue; }
    stretcher.BCMM_UpdatePlacement();
    if(stretcher.Patient()) { stretcher.AnchorPatient(); }
   }
@@ -333,5 +361,21 @@ modded class ArmaReforgerScripted
  override void OnUpdate(BaseWorld world,float timeslice)
  {
   super.OnUpdate(world,timeslice);if (!world.IsEditMode()) BCMM_StretcherComponent.UpdateCarriedPatients();
+ }
+}
+
+class BCMM_FoldStretcherAction : ScriptedUserAction
+{
+ override bool CanBePerformedScript(IEntity user)
+ {
+  BCMM_StretcherComponent station = BCMM_StretcherComponent.Cast(GetOwner().FindComponent(BCMM_StretcherComponent));
+  if (station && (station.Patient() || station.HasCarriers())) SetCannotPerformReason("Remove the casualty and set the stretcher down first.");
+  return station && station.CanFold(user);
+ }
+ override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+ {
+  if (!Replication.IsServer() || pOwnerEntity != GetOwner()) return;
+  BCMM_StretcherComponent station = BCMM_StretcherComponent.Cast(pOwnerEntity.FindComponent(BCMM_StretcherComponent));
+  if (station) station.Fold(pUserEntity);
  }
 }

@@ -70,7 +70,6 @@ class BCMM_BurialOperation
  static bool CanBegin(IEntity actor,IEntity bag)
  {
   if(!ActorValid(actor,bag)) return false;
-  if(BCMM_BagSearchSessions.IsSearched(bag))return false;
   vector contact;vector normal;if(!BCMM_BurialSite.Trace(bag,actor,contact,normal)) return false;
   BCMM_BodyBagComponent state=BCMM_BodyBagComponent.Cast(bag.FindComponent(BCMM_BodyBagComponent));
   InventoryItemComponent item=InventoryItemComponent.Cast(bag.FindComponent(InventoryItemComponent));

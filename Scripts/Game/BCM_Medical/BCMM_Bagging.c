@@ -1,29 +1,8 @@
-// Original BCM body-bag item marker and recovery-only container.
+// Original BCM body-bag item marker and sealed remains.
 [ComponentEditorProps(category: "GameScripted/BCM Medical")]
 class BCMM_EmptyBagComponentClass : ScriptComponentClass {}
 class BCMM_EmptyBagComponent : ScriptComponent {}
-class BCMM_BagStorageComponentClass : SCR_UniversalInventoryStorageComponentClass {}
-class BCMM_BagStorageComponent : SCR_UniversalInventoryStorageComponent
-{
- protected bool m_Transferring;
- void SetTransferring(bool value) { m_Transferring = Replication.IsServer() && value; }
- bool IsTransferring() { return m_Transferring; }
- override bool OnOverrideCanStoreItem() { return true; }
- override bool CanStoreItem(IEntity item, int slotID) { return m_Transferring && super.CanStoreItem(item, slotID); }
- override bool OnOverrideCanStoreResource() { return true; }
- override bool CanStoreResource(ResourceName resourceName, int slotID) { return false; }
-}
-class BCMM_BagTransferEntry
-{
- IEntity Item;
- BaseInventoryStorageComponent Storage;
- int Slot;
- int Depth;
- bool FromWorld;
- vector WorldPosition;
- vector WorldAngles;
-}
-enum BCMM_BagTransferPhase { WAITING, TRANSFER, CONSUME, ROLLBACK, COMMITTING, FINISHED }
+enum BCMM_BaggingPhase { WAITING, CONSUME, COMMITTING, FINISHED }
 class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
 {
  protected static ref array<ref BCMM_BaggingOperation> s_Active = {};
@@ -33,24 +12,16 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
  protected int m_PlayerId;
  protected PlayerController m_PlayerController;
  protected IEntity m_Bag;
- protected SCR_InventoryStorageManagerComponent m_Source;
  protected SCR_InventoryStorageManagerComponent m_ActorInventory;
- protected BCMM_BagStorageComponent m_Target;
- protected InventoryStorageManagerComponent m_BagManager;
  protected BCMM_BodyBagComponent m_Identity;
- protected ref array<ref BCMM_BagTransferEntry> m_Items = {};
- protected ref array<IEntity> m_Manifest = {};
- protected int m_Index;
- protected int m_RestoreIndex;
- protected BCMM_BagTransferPhase m_Phase;
- protected bool m_RestoreFailed;
+ protected BCMM_BaggingPhase m_Phase;
  protected bool m_RequiresHold;
  protected float m_HoldDeadline;
  protected float m_HoldDuration;
  static bool IsBusy(IEntity corpse)
  {
   foreach (BCMM_BaggingOperation operation : s_Active)
-   if (operation.m_Corpse == corpse && operation.m_Phase != BCMM_BagTransferPhase.FINISHED) return true;
+   if (operation.m_Corpse == corpse && operation.m_Phase != BCMM_BaggingPhase.FINISHED) return true;
   return false;
  }
  static float Setting(string key)
@@ -102,20 +73,19 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
    operation.m_PlayerController = GetGame().GetPlayerManager().GetPlayerController(operation.m_PlayerId);
    if (!operation.m_PlayerController || operation.m_PlayerController.GetControlledEntity() != actor) return false;
   }
-  operation.m_Source = SCR_InventoryStorageManagerComponent.Cast(corpse.FindComponent(SCR_InventoryStorageManagerComponent));
   operation.m_ActorInventory = SCR_InventoryStorageManagerComponent.Cast(actor.FindComponent(SCR_InventoryStorageManagerComponent));
-  if (!operation.m_Source || !operation.m_ActorInventory) return false;
+  if (!operation.m_ActorInventory) return false;
   s_Active.Insert(operation);
   BCMM_RemainsProtection.ObserveCorpse(corpse);
   SCR_GarbageSystem garbage = SCR_GarbageSystem.GetByEntityWorld(corpse);
   if (garbage) garbage.UpdateBlacklist(corpse, true);
   if (requireHold) GetGame().GetCallqueue().CallLater(operation.CheckHold, 100);
-  else GetGame().GetCallqueue().CallLater(operation.StartTransfer, operation.m_HoldDuration * 1000);
+  else GetGame().GetCallqueue().CallLater(operation.CreateBag, operation.m_HoldDuration * 1000);
   return true;
  }
  protected void CheckHold()
  {
-  if (m_Phase != BCMM_BagTransferPhase.WAITING) return;
+  if (m_Phase != BCMM_BaggingPhase.WAITING) return;
   if (!StillValid() || GetGame().GetWorld().GetWorldTime() * 0.001 > m_HoldDeadline + 5) { Release(); return; }
   GetGame().GetCallqueue().CallLater(CheckHold, 100);
  }
@@ -124,11 +94,11 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
   if (!Replication.IsServer()) return;
   foreach (BCMM_BaggingOperation operation : s_Active)
   {
-   if (operation.m_Actor != actor || operation.m_Corpse != corpse || !operation.m_RequiresHold || operation.m_Phase != BCMM_BagTransferPhase.WAITING) continue;
+   if (operation.m_Actor != actor || operation.m_Corpse != corpse || !operation.m_RequiresHold || operation.m_Phase != BCMM_BaggingPhase.WAITING) continue;
    if (!complete) { operation.Release(); return; }
    // The native fill circle is presentation. Authority owns the elapsed time.
    if (GetGame().GetWorld().GetWorldTime() * 0.001 < operation.m_HoldDeadline - 0.1 || !operation.StillValid()) { operation.Release(); return; }
-   operation.StartTransfer();
+   operation.CreateBag();
    return;
   }
  }
@@ -147,7 +117,7 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
   ChimeraCharacter dead = ChimeraCharacter.Cast(m_Corpse);
   return user && dead && user.GetCharacterController().GetLifeState() == ECharacterLifeState.ALIVE && !user.GetCharacterController().IsUnconscious() && !SCR_CompartmentAccessComponent.GetVehicleIn(user) && dead.GetCharacterController().GetLifeState() == ECharacterLifeState.DEAD && !SCR_CompartmentAccessComponent.GetVehicleIn(dead) && !m_Corpse.GetParent() && vector.Distance(m_Actor.GetOrigin(), m_Corpse.GetOrigin()) <= Setting("baggingRangeMetres");
  }
- protected void StartTransfer()
+ protected void CreateBag()
  {
   if (!StillValid())
   {
@@ -161,10 +131,8 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
   spawn.Transform[3] = m_Corpse.GetOrigin() + "0 0.15 0";
   m_Bag = GetGame().SpawnEntityPrefab(Resource.Load("{6AB4B3F3FD216001}Prefabs/BodyBags/BCMM_FilledBodyBag.et"), GetGame().GetWorld(), spawn);
   if (!m_Bag) { Release(); return; }
-  m_Target = BCMM_BagStorageComponent.Cast(m_Bag.FindComponent(BCMM_BagStorageComponent));
   m_Identity = BCMM_BodyBagComponent.Cast(m_Bag.FindComponent(BCMM_BodyBagComponent));
-  m_BagManager = InventoryStorageManagerComponent.Cast(m_Bag.FindComponent(InventoryStorageManagerComponent));
-  if (!m_Target || !m_Identity) { SCR_EntityHelper.DeleteEntityAndChildren(m_Bag); Release(); return; }
+  if (!m_Identity) { SCR_EntityHelper.DeleteEntityAndChildren(m_Bag); Release(); return; }
   m_Identity.SetReady(false);
   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(m_Corpse.FindComponent(SCR_CharacterDamageManagerComponent));
   string name;
@@ -176,258 +144,98 @@ class BCMM_BaggingOperation : ScriptedInventoryOperationCallback
   }
   if (name.IsEmpty()) name = "Unknown casualty";
   m_Identity.SetDeceasedName(name);
-  SnapshotItems();
-  m_Target.SetTransferring(true);
-  m_Phase = BCMM_BagTransferPhase.TRANSFER;
-  MoveNext();
+  m_Phase = BCMM_BaggingPhase.CONSUME;
+  if (!m_ActorInventory.TryDeleteItem(m_Empty, this) && m_Phase == BCMM_BaggingPhase.CONSUME) CancelBag();
  }
- protected void SnapshotItems()
+ override protected void OnComplete()
  {
+  if (m_Phase != BCMM_BaggingPhase.CONSUME) return;
+  m_Phase = BCMM_BaggingPhase.COMMITTING;
+  GetGame().GetCallqueue().CallLater(Commit, 1);
+ }
+ // Delete only this casualty's current inventory and recorded loose death
+ // drops. Equipment already picked up by another character is left alone.
+ protected void DeleteEquipment()
+ {
+  if (!m_Corpse) return;
   array<IEntity> items = {};
-  m_Source.GetItems(items, EStoragePurpose.PURPOSE_ANY);
-  // GetItems alone omits equipped clothing and some loadout slots. Walk the
-  // actual hierarchy as well, retaining exact entity references for the audit.
-  CollectEquipment(m_Corpse, items);
-  foreach (IEntity candidate : items)
-   if (candidate && !m_Manifest.Contains(candidate)) m_Manifest.Insert(candidate);
-  foreach (IEntity item : items)
-  {
-   if (!item) continue;
-   bool duplicate = false;
-   foreach (BCMM_BagTransferEntry prior : m_Items) if (prior.Item == item) duplicate = true;
-   if (duplicate) continue;
-   InventoryItemComponent component = InventoryItemComponent.Cast(item.FindComponent(InventoryItemComponent));
-   if (!component || !component.GetParentSlot() || !component.GetParentSlot().GetStorage()) continue;
-   BaseInventoryStorageComponent storage = component.GetParentSlot().GetStorage();
-   // Move outer containers/weapons intact, including their original contents
-   // and attachments. Do not strip nested gear or depend on storage subclass.
-   bool nested = false;
-   IEntity ancestor = storage.GetOwner();
-   for (int parentGuard = 0; ancestor && ancestor != m_Corpse && parentGuard < 64; parentGuard++)
-   {
-    if (m_Manifest.Contains(ancestor)) { nested = true; break; }
-    InventoryItemComponent parentItem = InventoryItemComponent.Cast(ancestor.FindComponent(InventoryItemComponent));
-    if (parentItem && parentItem.GetParentSlot() && parentItem.GetParentSlot().GetStorage()) ancestor = parentItem.GetParentSlot().GetStorage().GetOwner();
-    else ancestor = ancestor.GetParent();
-   }
-   if (nested) continue;
-   BCMM_BagTransferEntry entry = new BCMM_BagTransferEntry();
-   entry.Item = item;
-   entry.Storage = storage;
-   entry.Slot = component.GetParentSlot().GetID();
-   IEntity current = item;
-   for (int guard = 0; current && current != m_Corpse && guard < 32; guard++)
-   {
-    InventoryItemComponent currentItem = InventoryItemComponent.Cast(current.FindComponent(InventoryItemComponent));
-    if (!currentItem || !currentItem.GetParentSlot() || !currentItem.GetParentSlot().GetStorage()) break;
-    current = currentItem.GetParentSlot().GetStorage().GetOwner();
-    entry.Depth++;
-   }
-   m_Items.Insert(entry);
-  }
-  // Native death can drop the held weapon before corpse inventory is searched.
-  // Only exact pre-death item references are eligible, never nearby strangers'
-  // equipment, and items now in any inventory are left with their current owner.
+  SCR_InventoryStorageManagerComponent inventory = SCR_InventoryStorageManagerComponent.Cast(m_Corpse.FindComponent(SCR_InventoryStorageManagerComponent));
+  if (inventory) inventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(m_Corpse.FindComponent(SCR_CharacterDamageManagerComponent));
   array<IEntity> recorded = {};
   if (medical) medical.BCMM_CopyDeathEquipment(recorded);
   foreach (IEntity dropped : recorded)
   {
-   if (!dropped) continue;
-   bool queued = false;
-   foreach (BCMM_BagTransferEntry previous : m_Items) if (previous.Item == dropped) queued = true;
-   if (queued) continue;
-   InventoryItemComponent component = InventoryItemComponent.Cast(dropped.FindComponent(InventoryItemComponent));
-   if (!component || component.GetParentSlot() || dropped.GetParent()) continue;
-   if (vector.Distance(dropped.GetOrigin(), m_Corpse.GetOrigin()) > Setting("deathEquipmentRecoveryRangeMetres")) continue;
-   BCMM_BagTransferEntry entry = new BCMM_BagTransferEntry();
-   entry.Item = dropped;
-   entry.FromWorld = true;
-   entry.WorldPosition = dropped.GetOrigin();
-   entry.WorldAngles = dropped.GetAngles();
-   m_Items.Insert(entry);
-   if (!m_Manifest.Contains(dropped)) m_Manifest.Insert(dropped);
+   if (!dropped || items.Contains(dropped)) continue;
+   InventoryItemComponent item = InventoryItemComponent.Cast(dropped.FindComponent(InventoryItemComponent));
+   if (item && !item.GetParentSlot() && !dropped.GetParent() && medical.BCMM_WithinRecoveryRange(dropped)) items.Insert(dropped);
   }
-  for (int i = 0; i < m_Items.Count(); i++)
-   for (int j = i + 1; j < m_Items.Count(); j++)
-    if (m_Items[j].Depth > m_Items[i].Depth)
-    {
-     BCMM_BagTransferEntry swap = m_Items[i];
-     m_Items[i] = m_Items[j];
-     m_Items[j] = swap;
-    }
- }
- static void CollectEquipment(IEntity root, notnull array<IEntity> items)
- {
-  if (!root) return;
-  array<IEntity> pending = {root};
-  while (!pending.IsEmpty())
-  {
-   IEntity current = pending[pending.Count() - 1];
-   pending.Remove(pending.Count() - 1);
-   if (!current) continue;
-   if (current != root && current.FindComponent(InventoryItemComponent) && !items.Contains(current)) items.Insert(current);
-   for (IEntity child = current.GetChildren(); child; child = child.GetSibling()) pending.Insert(child);
-  }
- }
- protected bool ReconcileEquipment()
- {
-  foreach (IEntity original : m_Manifest)
-  {
-   if (!original) return false;
-   IEntity parent = original;
-   bool captured = false;
-   for (int guard = 0; parent && guard < 64; guard++)
-   {
-    if (parent == m_Bag) { captured = true; break; }
-    parent = parent.GetParent();
-   }
-   if (!captured && (!m_BagManager || !m_BagManager.Contains(original)))
-   {
-    // A recorded world drop taken by somebody else is deliberately excluded.
-    bool transferredElsewhere = false;
-    foreach (BCMM_BagTransferEntry entry : m_Items)
-     if (entry.Item == original && entry.FromWorld && original.GetParent()) transferredElsewhere = true;
-    if (!transferredElsewhere) return false;
-   }
-  }
-  array<IEntity> remaining = {};
-  CollectEquipment(m_Corpse, remaining);
-  if (!remaining.IsEmpty()) return false;
-  PrintFormat("BCMM_BAG_MANIFEST reconciled originalEntities=%1 movedRoots=%2", m_Manifest.Count(), m_Items.Count());
-  return true;
- }
- protected void MoveNext()
- {
-  if (!StillValid() || !m_Bag || !m_Target) { Rollback(); return; }
-  if (m_Index >= m_Items.Count())
-  {
-   if (!ReconcileEquipment())
-   {
-    Print("BCMM bagging aborted: equipment reconciliation failed; corpse and kit retained", LogLevel.ERROR);
-    Rollback();
-    return;
-   }
-   m_Target.SetTransferring(false);
-   m_Phase = BCMM_BagTransferPhase.CONSUME;
-   if (!m_ActorInventory.TryDeleteItem(m_Empty, this) && m_Phase == BCMM_BagTransferPhase.CONSUME) Rollback();
-   return;
-  }
-  BCMM_BagTransferEntry entry = m_Items[m_Index];
-  PrintFormat("BCMM_BAG_MOVE index=%1/%2 item=%3 world=%4", m_Index, m_Items.Count(), entry.Item, entry.FromWorld);
-  bool accepted;
-  if (entry.FromWorld)
-  {
-   // Recheck at the actual move, not only the snapshot. Another player may
-   // have picked up the recorded weapon while earlier items were moving.
-   InventoryItemComponent currentItem;
-   if (entry.Item) currentItem = InventoryItemComponent.Cast(entry.Item.FindComponent(InventoryItemComponent));
-   if (!currentItem || currentItem.GetParentSlot() || entry.Item.GetParent() || vector.Distance(entry.Item.GetOrigin(), m_Corpse.GetOrigin()) > Setting("deathEquipmentRecoveryRangeMetres"))
-   {
-    m_Index++;
-    GetGame().GetCallqueue().CallLater(MoveNext, 1);
-    return;
-   }
-   accepted = m_BagManager.TryInsertItemInStorage(entry.Item, m_Target, -1, this);
-  }
-  else accepted = m_Source.TryMoveItemToStorage(entry.Item, m_Target, -1, this);
-  if (!accepted && m_Phase == BCMM_BagTransferPhase.TRANSFER) Rollback();
- }
- override protected void OnComplete()
- {
-  if (m_Phase == BCMM_BagTransferPhase.FINISHED) return;
-  if (m_Phase == BCMM_BagTransferPhase.TRANSFER) { m_Index++; GetGame().GetCallqueue().CallLater(MoveNext, 1); return; }
-  if (m_Phase == BCMM_BagTransferPhase.ROLLBACK) { GetGame().GetCallqueue().CallLater(FinishRestoreStep, 1); return; }
-  if (m_Phase != BCMM_BagTransferPhase.CONSUME) return;
-  m_Phase = BCMM_BagTransferPhase.COMMITTING;
-  GetGame().GetCallqueue().CallLater(Commit, 1);
+  foreach (IEntity equipment : items)
+   if (equipment && !equipment.IsDeleted()) SCR_EntityHelper.DeleteEntityAndChildren(equipment);
  }
  protected void Commit()
  {
-  if (m_Phase != BCMM_BagTransferPhase.COMMITTING) return;
-  // Consumption is the commit point. Original item entities have moved; none
-  // were cloned. Only now may the original dead character be removed.
-  Print("BCMM bagging commit inventory complete");
+  if (m_Phase != BCMM_BaggingPhase.COMMITTING) return;
+  // Consume the folded bag before permanently disposing of the casualty.
+  if (!m_Corpse || !m_Bag || !m_Identity) { CancelBag(); return; }
   SCR_BaseGameMode mode=SCR_BaseGameMode.Cast(GetGame().GetGameMode());
   if(mode && !mode.BCMM_TransferRemains(m_Corpse,m_Bag))
   {
-   if(m_Identity) m_Identity.SetReady(true);
    Print("BCMM bagging retained original remains: death record transfer failed",LogLevel.ERROR);
-   Release();
+   CancelBag();
    return;
   }
+  DeleteEquipment();
   if (m_Identity) m_Identity.SetReady(true);
+  // Remove equipped clothing, attachments and all remaining children too.
   if (m_Corpse) SCR_EntityHelper.DeleteEntityAndChildren(m_Corpse);
   // A newly spawned root rigid body can remain asleep at the ragdoll's
   // elevated pivot. Wake it only after the corpse has been removed.
-  if (m_Bag && m_Bag.GetPhysics()) m_Bag.GetPhysics().SetActive(ActiveState.ACTIVE);
+  if (m_Bag && m_Bag.GetPhysics())
+  {
+   TraceParam floor = new TraceParam();
+   floor.Start = m_Bag.GetOrigin() + "0 1 0"; floor.End = floor.Start - "0 4 0";
+   floor.Flags = TraceFlags.WORLD | TraceFlags.ENTS; floor.LayerMask = EPhysicsLayerPresets.Projectile;
+   array<IEntity> ignore = {};
+   BCMM_NativeBagDrag.ExcludeHierarchy(m_Bag, ignore);
+   BCMM_NativeBagDrag.ExcludeHierarchy(m_Actor, ignore);
+   floor.ExcludeArray = ignore;
+   float hit = m_Bag.GetWorld().TraceMove(floor);
+   if (hit < 1 && floor.TraceNorm[1] > 0.3)
+   {
+    vector frame[4]; m_Bag.GetWorldTransform(frame);
+    vector normal = floor.TraceNorm.Normalized();
+    vector right = BCMM_GripMath.Cross(normal, frame[2]).Normalized();
+    vector minimum, maximum; m_Bag.GetBounds(minimum, maximum);
+    frame[0] = right; frame[1] = normal; frame[2] = BCMM_GripMath.Cross(right, normal);
+    frame[3] = vector.Lerp(floor.Start, floor.End, hit) + normal * (0.02 - minimum[1]);
+    m_Bag.SetWorldTransform(frame);
+    m_Bag.GetPhysics().SetAngularVelocity(vector.Zero);
+   }
+   if (hit < 1 && floor.TraceNorm[1] > 0.3)
+   {
+    m_Bag.GetPhysics().SetVelocity(vector.Zero);
+    m_Bag.GetPhysics().SetActive(ActiveState.INACTIVE);
+   }
+   else m_Bag.GetPhysics().SetActive(ActiveState.ACTIVE);
+  }
   Print("BCMM bagging corpse removal complete");
   Release();
  }
  override protected void OnFailed()
  {
-  PrintFormat("BCMM_BAG_MOVE_FAILED phase=%1 index=%2 restore=%3", m_Phase, m_Index, m_RestoreIndex);
-  if (m_Phase == BCMM_BagTransferPhase.FINISHED) return;
-  if (m_Phase == BCMM_BagTransferPhase.ROLLBACK)
-  {
-   m_RestoreFailed = true;
-   m_RestoreIndex--;
-   RestoreNext();
-   return;
-  }
-  Rollback();
+  if (m_Phase == BCMM_BaggingPhase.CONSUME) CancelBag();
  }
- protected void Rollback()
+ protected void CancelBag()
  {
-  if (m_Phase == BCMM_BagTransferPhase.ROLLBACK || m_Phase == BCMM_BagTransferPhase.FINISHED) return;
-  m_Phase = BCMM_BagTransferPhase.ROLLBACK;
-  if (m_Target) m_Target.SetTransferring(false);
-  m_RestoreIndex = m_Items.Count() - 1;
-  RestoreNext();
- }
- protected void RestoreNext()
- {
-  if (m_RestoreIndex < 0)
-  {
-   if (m_RestoreFailed)
-   {
-    if (m_Identity) m_Identity.SetReady(true);
-    Print("BCMM bagging rollback incomplete: recovery bag and original items preserved", LogLevel.ERROR);
-   }
-   else if (m_Bag) SCR_EntityHelper.DeleteEntityAndChildren(m_Bag);
-   Release();
-   return;
-  }
-  BCMM_BagTransferEntry entry = m_Items[m_RestoreIndex];
-  InventoryItemComponent component;
-  if (entry.Item) component = InventoryItemComponent.Cast(entry.Item.FindComponent(InventoryItemComponent));
-  if (!component || !component.GetParentSlot() || component.GetParentSlot().GetStorage() != m_Target)
-  {
-   m_RestoreIndex--;
-   RestoreNext();
-   return;
-  }
-  bool accepted;
-  if (entry.FromWorld) accepted = m_BagManager.TryRemoveItemFromStorage(entry.Item, m_Target, this);
-  else if (m_BagManager && entry.Storage) accepted = m_BagManager.TryMoveItemToStorage(entry.Item, entry.Storage, entry.Slot, this);
-  if (!accepted && m_Phase == BCMM_BagTransferPhase.ROLLBACK) OnFailed();
- }
- protected void FinishRestoreStep()
- {
-  if (m_Phase != BCMM_BagTransferPhase.ROLLBACK || m_RestoreIndex < 0) return;
-  BCMM_BagTransferEntry entry = m_Items[m_RestoreIndex];
-  if (entry.FromWorld && entry.Item)
-  {
-   entry.Item.SetOrigin(entry.WorldPosition);
-   entry.Item.SetAngles(entry.WorldAngles);
-  }
-  m_RestoreIndex--;
-  RestoreNext();
+  if (m_Phase == BCMM_BaggingPhase.FINISHED) return;
+  if (m_Bag) SCR_EntityHelper.DeleteEntityAndChildren(m_Bag);
+  Release();
  }
  protected void Release()
  {
-  if (m_Phase == BCMM_BagTransferPhase.FINISHED) return;
-  m_Phase = BCMM_BagTransferPhase.FINISHED;
+  if (m_Phase == BCMM_BaggingPhase.FINISHED) return;
+  m_Phase = BCMM_BaggingPhase.FINISHED;
   if (m_Corpse)
   {
    SCR_GarbageSystem garbage = SCR_GarbageSystem.GetByEntityWorld(m_Corpse);

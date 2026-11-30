@@ -3,7 +3,8 @@
 class BCMM_ArsenalItem : SCR_ArsenalItem
 {
  [Attribute()] string CostKey;
- override int GetSupplyCost(SCR_EArsenalSupplyCostType supplyCostType,bool addAdditionalCosts=true) { return Math.Round(BCMM_TreatmentAccess.Setting(CostKey)); }
+ [Attribute("1")] float CostMultiplier;
+ override int GetSupplyCost(SCR_EArsenalSupplyCostType supplyCostType,bool addAdditionalCosts=true) { return Math.Round(BCMM_TreatmentAccess.Setting(CostKey)*Math.Max(1,CostMultiplier)); }
  override int GetMilitarySupplyAllocationCost(SCR_EArsenalSupplyCostType supplyCostType,bool addAdditionalCosts=true) { return GetSupplyCost(supplyCostType,addAdditionalCosts); }
  static float RemainingValue(IEntity item)
  {

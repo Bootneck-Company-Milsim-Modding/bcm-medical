@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{95C6F8AFDB3C47C9}Assets/Medical/Guedel/Data/Mouth_Piece.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+ }
+}

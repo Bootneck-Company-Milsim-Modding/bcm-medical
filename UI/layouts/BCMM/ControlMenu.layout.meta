@@ -1,0 +1,1 @@
+MetaFileClass { Name "{BA941AAABCDD0101}UI/layouts/BCMM/ControlMenu.layout" Configurations { LayoutResourceClass PC {} LayoutResourceClass HEADLESS : PC {} } }

@@ -8,7 +8,7 @@ modded class SCR_HealSupportStationComponent
  {
   if(!target) return false;
   foreach(SCR_HealSupportStationComponent station:s_BCMMHealingStations)
-   if(station && station.GetOwner() && station.IsEnabled() && station.UsesRange() && station.IsInRange(target,target.GetOrigin())) return true;
+   if(station && !BCMM_CCPNativeHealSupportStationComponent.Cast(station) && station.GetOwner() && station.IsEnabled() && station.UsesRange() && station.IsInRange(target,target.GetOrigin())) return true;
   return false;
  }
 }
@@ -17,7 +17,6 @@ class BCMM_SendHomeOperation
  static bool CanBegin(IEntity actor,IEntity bag)
  {
   if(!actor || !bag) return false;
-  if(BCMM_BagSearchSessions.IsSearched(bag))return false;
   if(BCMM_BaggingOperation.Setting("sendHomeEnabled")<0.5) return false;
   ChimeraCharacter character=ChimeraCharacter.Cast(actor);
   if(!character || character.IsInVehicle()) return false;

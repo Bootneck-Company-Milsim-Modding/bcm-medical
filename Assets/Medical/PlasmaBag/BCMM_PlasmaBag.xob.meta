@@ -3,9 +3,25 @@ MetaFileClass {
  Configurations {
   FBXResourceClass PC {
    MaterialAssigns {
-    MaterialAssignClass "{6AC48C38F693A129}" {
-     SourceMaterial "BCMM_PlasmaBag_M0"
-     AssignedMaterial "{6456AAB4914B8EB7}Assets/Medical/FluidBag/Data/PlasmaBody.emat"
+    MaterialAssignClass "{6AD3172EF78ECEC5}" {
+     SourceMaterial "BCMM_ClearPVC"
+     AssignedMaterial "{FE4AB997D60A0B58}Assets/Medical/PlasmaBag/Data/BCMM_ClearPVC.emat"
+    }
+    MaterialAssignClass "{6AD3172EF78ECD25}" {
+     SourceMaterial "BCMM_SealedPVC"
+     AssignedMaterial "{564FD88385A38F76}Assets/Medical/PlasmaBag/Data/BCMM_SealedPVC.emat"
+    }
+    MaterialAssignClass "{6AD3172EF78ECD3A}" {
+     SourceMaterial "BCMM_PlasmaBag_Fluid"
+     AssignedMaterial "{7188B788E86FF4D9}Assets/Medical/PlasmaBag/Data/BCMM_PlasmaBag_Fluid.emat"
+    }
+    MaterialAssignClass "{6AD3172EF78ECD32}" {
+     SourceMaterial "BCMM_LabelPaper"
+     AssignedMaterial "{ABC1A478B9B56578}Assets/Medical/PlasmaBag/Data/BCMM_LabelPaper.emat"
+    }
+    MaterialAssignClass "{6AD3172EF78ECD0A}" {
+     SourceMaterial "BCMM_PlasmaBag_Accent"
+     AssignedMaterial "{515C796F30D79F84}Assets/Medical/PlasmaBag/Data/BCMM_PlasmaBag_Accent.emat"
     }
    }
    MeshParams {

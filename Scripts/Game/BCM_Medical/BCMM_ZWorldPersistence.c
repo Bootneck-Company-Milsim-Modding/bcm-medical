@@ -126,7 +126,7 @@ modded class BCMM_BodyBagComponent
  bool BCMM_RestoreSavedBag(BCMM_SavedBagState state)
  {
   if(!Replication.IsServer() || !state || state.Schema!=1 || state.DeceasedName.Length()>1024 || state.RemainsToken<0 || state.RemainsToken>1000000000 || state.StateRevision<0 || state.StateRevision>=1000000000)return false;
-  m_DeceasedName=state.DeceasedName;m_RemainsToken=state.RemainsToken;m_Revision=state.StateRevision+1;m_Ready=true;m_Searching=false;m_DraggingActor=RplId.Invalid();m_State=BCMM_BagCargoState.WORLD;m_Vehicle=RplId.Invalid();
+  m_DeceasedName=state.DeceasedName;m_RemainsToken=state.RemainsToken;m_Revision=state.StateRevision+1;m_Ready=true;m_DraggingActor=RplId.Invalid();m_State=BCMM_BagCargoState.WORLD;m_Vehicle=RplId.Invalid();
   // Native inventory hierarchy is reconciled by EOnFrame after restoration.
   Replication.BumpMe();return true;
  }
@@ -248,22 +248,6 @@ class BCMM_StretcherSerializer : ScriptedComponentSerializer
  override protected bool Deserialize(notnull IEntity owner,notnull GenericComponent component,notnull LoadContext context)
  {
   BCMM_SavedStretcherState state;return context.ReadValue("bcmmStationaryPatient",state) && BCMM_StretcherComponent.Cast(component).BCMM_RestoreSavedStretcher(state,GetSystem());
- }
-}
-
-// The recovery bag denies arbitrary insertion. Native synchronous load is the
-// only extra insertion scope; normal gameplay always keeps the existing guard.
-class BCMM_RecoveryStorageSerializer : BaseInventoryStorageComponentSerializer
-{
- override static typename GetTargetType(){return BCMM_BagStorageComponent;}
- override static EDeserializeFailHandling GetDeserializeFailHandling(){return EDeserializeFailHandling.ERROR;}
- override protected bool Deserialize(notnull IEntity owner,notnull GenericComponent component,notnull LoadContext context)
- {
-  BCMM_BagStorageComponent storage=BCMM_BagStorageComponent.Cast(component);
-  storage.SetTransferring(true);
-  bool restored=super.Deserialize(owner,component,context);
-  storage.SetTransferring(false);
-  return restored;
  }
 }
 

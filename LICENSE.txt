@@ -1,0 +1,27 @@
+BCM MEDICAL USE AND REUSE LICENCE — Version 1.0, 30 November 2026
+
+Copyright (c) 2026 Bootneck Company / the respective original BCM Medical contributors. All rights reserved except as expressly granted below.
+
+1. Scope
+This licence applies only to original BCM Medical code, documentation, artwork and other contributions to the extent the relevant BCM rights holders own those rights. Third-party works, third-party-derived portions and material already released under another licence are excluded. See THIRD-PARTY-NOTICES.md and Docs/ASSET-LICENCE-REVIEW-20261130.md. Unresolved ownership does not make an asset BCM-owned.
+
+2. Permission to use the mod
+You may download, install, run and use an authorised BCM Medical release for Arma Reforger gameplay, including hosting game sessions and dedicated servers. You may make local copies necessary for that use and configure the mod through its supplied settings. You may record or stream your gameplay. This permission is subject to the separate rights and terms applicable to any third-party material.
+
+3. Reuse requires written permission
+Except for the permitted use above, you must obtain prior written permission from the relevant BCM rights holder before copying original BCM code or assets into another project; adapting, porting, extracting for reuse, retexturing or redistributing them; or publishing a fork, repack, reupload or modified copy containing original BCM material. Attribution alone does not grant that permission. Listing the official mod as a dependency and configuring a mission/server to use it do not by themselves copy its code or assets.
+
+4. Official distribution
+Only the BCM rights holders and persons they expressly authorise may publish or update official BCM Medical releases. The authorised distributor may grant the official distribution platform the permissions necessary to store, process, deliver and display the original BCM portions of that release under the platform's applicable terms. This clause grants no rights over third-party content and does not certify that an upload is cleared.
+
+5. Third-party rights and existing grants
+This licence does not restrict, replace or revoke rights independently granted under Creative Commons, the Arma Public Licence, another third-party licence, a previous valid licence grant or applicable law. Do not apply the permission requirement in section 3 to material where a separate licence already authorises reuse. Preserve third-party attribution, licence and modification notices. Material without documented permission is not licensed to you by this notice.
+
+6. Names and endorsement
+No trademark, manufacturer endorsement or claim of official Bohemia affiliation is granted. Do not imply that BCM or a third-party author endorses a derivative project without permission.
+
+7. Warranty and liability
+The original BCM portions are supplied as-is, without warranties, to the extent permitted by applicable law. To that same extent their rights holders are not liable for loss arising from their use. This does not exclude rights or liabilities that cannot lawfully be excluded.
+
+8. Requests and exceptions
+Request reuse permission from the official BCM Medical Workshop publisher or the relevant original contributor. Permission should identify the material, intended use and any redistribution allowed. A grant from BCM covers only rights BCM is authorised to grant. Nothing here limits a use that applicable law permits without permission.

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{4A7A7FB93468FEBB}Assets/Medical/PlasmaBag/Data/BCMM_SoftFilm_BCR.edds"
+ Configurations {
+  PNGResourceClass PC : "{EAB5DE3219F9CBA8}Configs/System/ResourceTypes/PC/TextureColorMap.conf" {
+  }
+  PNGResourceClass HEADLESS : PC {
+  }
+  PNGResourceClass XBOX_SERIES : PC {
+  }
+  PNGResourceClass PS5 : PC {
+  }
+  PNGResourceClass XBOX_ONE : PC {
+  }
+  PNGResourceClass PS4 : PC {
+  }
+ }
+}

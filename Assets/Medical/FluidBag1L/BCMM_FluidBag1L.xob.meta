@@ -1,0 +1,55 @@
+MetaFileClass {
+ Name "{8E46B3D08A161197}Assets/Medical/FluidBag1L/BCMM_FluidBag1L.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6AD3172EF7B91AC8}" {
+     SourceMaterial "BCMM_ClearPVC"
+     AssignedMaterial "{D6B1BFE04E39D97E}Assets/Medical/FluidBag1L/Data/BCMM_ClearPVC.emat"
+    }
+    MaterialAssignClass "{6AD3172EF7B91923}" {
+     SourceMaterial "BCMM_SealedPVC"
+     AssignedMaterial "{3547F850C8D14088}Assets/Medical/FluidBag1L/Data/BCMM_SealedPVC.emat"
+    }
+    MaterialAssignClass "{6AD3172EF7B91937}" {
+     SourceMaterial "BCMM_FluidBag1L_Fluid"
+     AssignedMaterial "{3DF870A59AD31E58}Assets/Medical/FluidBag1L/Data/BCMM_FluidBag1L_Fluid.emat"
+    }
+    MaterialAssignClass "{6AD3172EF7B9190A}" {
+     SourceMaterial "BCMM_LabelPaper"
+     AssignedMaterial "{5922FB0C088D8FD2}Assets/Medical/FluidBag1L/Data/BCMM_LabelPaper.emat"
+    }
+    MaterialAssignClass "{6AD3172EF7B91988}" {
+     SourceMaterial "BCMM_FluidBag1L_Accent"
+     AssignedMaterial "{01CCB1E54738C796}Assets/Medical/FluidBag1L/Data/BCMM_FluidBag1L_Accent.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_FluidBag1L {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_FluidBag1L {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 0.1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

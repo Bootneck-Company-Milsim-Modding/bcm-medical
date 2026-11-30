@@ -1,0 +1,1 @@
+MatPBRBasic { Color 0.3799999952316284 0.4399999976158142 0.44999998807907104 1.0 RoughnessScale 0.55 BCRMap "{4A7A7FB93468FEBB}Assets/Medical/PlasmaBag/Data/BCMM_SoftFilm_BCR.edds" NMOMap "{F53158DFBD228CA6}Assets/Medical/PlasmaBag/Data/BCMM_SoftFilm_NMO.edds" }

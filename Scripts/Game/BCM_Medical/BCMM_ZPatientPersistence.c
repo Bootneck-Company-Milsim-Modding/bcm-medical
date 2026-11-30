@@ -50,9 +50,10 @@ modded class BCMM_Pharmacology
  {
   array<float> effects;
   if(!context.ReadValue("time",m_Time) || !context.ReadValue("lastDose",m_LastDose) || !context.ReadValue("doses",m_Doses) || !context.ReadValue("effects",effects))return false;
-  if(!BCMM_PatientSaveValidation.Range(m_Time,0,1000000000) || !m_LastDose || m_LastDose.Count()!=6 || !m_Doses || m_Doses.Count()>4096 || !effects || effects.Count()!=6)return false;
+  if(m_LastDose && m_LastDose.Count()==6) m_LastDose.Insert(-100000);
+  if(!BCMM_PatientSaveValidation.Range(m_Time,0,1000000000) || !m_LastDose || m_LastDose.Count()!=7 || !m_Doses || m_Doses.Count()>4096 || !effects || effects.Count()!=6)return false;
   foreach(float last:m_LastDose)if(!BCMM_PatientSaveValidation.Range(last,-100000,m_Time))return false;
-  foreach(BCMM_MedicationDose dose:m_Doses)if(!dose || dose.Kind<0 || dose.Kind>5 || !BCMM_PatientSaveValidation.Range(dose.Age,0,m_Time+0.001))return false;
+  foreach(BCMM_MedicationDose dose:m_Doses)if(!dose || dose.Kind<0 || dose.Kind>6 || !BCMM_PatientSaveValidation.Range(dose.Age,0,m_Time+0.001))return false;
   if(!BCMM_PatientSaveValidation.Range(effects[0],0,100) || !BCMM_PatientSaveValidation.Range(effects[1],0,4096) || !BCMM_PatientSaveValidation.Range(effects[2],0,1) || !BCMM_PatientSaveValidation.Range(effects[3],0,1) || !BCMM_PatientSaveValidation.Range(effects[4],0,4096) || !BCMM_PatientSaveValidation.Range(effects[5],0,1))return false;
   Pain=effects[0];OpioidEffect=effects[1];BreathingScale=effects[2];PressureScale=effects[3];StimulantEffect=effects[4];TXAEffect=effects[5];return true;
  }

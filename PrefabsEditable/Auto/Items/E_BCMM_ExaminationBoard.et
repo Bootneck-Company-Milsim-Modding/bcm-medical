@@ -1,0 +1,47 @@
+GenericEntity : "{C6B86C6BD76EA814}Prefabs/Structures/Civilian/BoardMap_01/BoardMap_01.et" {
+ ID "6AB4B3F3FD21EA12"
+ components {
+  BCMM_ExamBoardComponent "{6AB4B3F3FD21EA14}" {}
+  SCR_EditableEntityComponent "{6AB4B3F3FD21EA15}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6AB4B3F3FD21EA16}" {
+    Name "BCM Medical Examination Board"
+    Description "Five timed casualties. Save at least four to earn the BCM medic qualification."
+    m_Image "{6AB4B3F3FD215005}UI/Textures/BCMM/CompanyLogo.edds"
+    m_aAuthoredLabels { FACTION_NONE CONTENT_MODDED BCMM_CONTENT }
+    m_aAutoLabels { THEME_MILITARY ENTITYTYPE_OBJECT SIZE_S }
+   }
+   m_bAutoRegister ALWAYS
+  }
+  SCR_PreviewEntityComponent "{6AB4B3F3FD21EA17}" : "{6CADA7A88A6265FD}Prefabs/Editor/Components/PreviewEntityComponentClass.ct" {
+   m_bRuntime 0
+   m_aEntries {
+    SCR_BasePreviewEntry "{6AB4B3F3FD21EA18}" {
+     m_iParentID -1
+     m_Mesh "{1095E0ABB62CEB03}Assets/Structures/Civilian/BoardMap_01/BoardMap_01.xob"
+     m_Shape MESH
+     m_vScale 1 1 1
+    }
+   }
+  }
+  ActionsManagerComponent "{6AB4B3F3FD21EA19}" {
+   ActionContexts {
+    UserActionContext "{6AB4B3F3FD21EA1A}" {
+     ContextName "bcmm_exam"
+     Position PointInfo { Offset 0 1.3 0 }
+     Radius 2
+    }
+   }
+   additionalActions {
+    BCMM_StartExamAction "{6AB4B3F3FD21EA1B}" {
+     ParentContextList { "bcmm_exam" }
+     UIInfo SCR_ActionUIInfo { Name "Start medical examination" }
+    }
+    BCMM_CancelExamAction "{6AB4B3F3FD21EA1C}" {
+     ParentContextList { "bcmm_exam" }
+     UIInfo SCR_ActionUIInfo { Name "End medical examination" }
+    }
+   }
+  }
+ }
+ scale 0.72
+}

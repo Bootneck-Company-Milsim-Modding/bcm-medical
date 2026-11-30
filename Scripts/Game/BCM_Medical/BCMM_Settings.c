@@ -95,7 +95,7 @@ class BCMM_SettingsDocument : JsonApiStruct
  }
  bool Decode(notnull BCMM_Settings settings)
  {
-  if (Schema < 1 || Schema > 35) return false;
+  if (Schema < 1 || Schema > 37) return false;
   if (Generation <= 0 || !Keys || !Values) return false;
   if (Keys.Count() != Values.Count()) return false;
   if (Schema == 1 && Keys.Count() != 27) return false;
@@ -143,10 +143,12 @@ class BCMM_SettingsDocument : JsonApiStruct
   if (Schema == 32 && Keys.Count() != 263) return false;
   if (Schema == 33 && Keys.Count() != 270) return false;
   if (Schema == 34 && Keys.Count() != 271) return false;
-  if (Schema == 35 && Keys.Count() != settings.Count()) return false;
+  if (Schema == 35 && Keys.Count() != 279) return false;
+  if (Schema == 36 && Keys.Count() != 282) return false;
+  if (Schema == 37 && Keys.Count() != settings.Count()) return false;
   if (Schema >= 27)
   {
-   int requiredCount=254;if(Schema==31)requiredCount=260;if(Schema==32)requiredCount=263;if(Schema==33)requiredCount=270;if(Schema==34)requiredCount=271;if(Schema>=35)requiredCount=settings.Count();
+   int requiredCount=254;if(Schema==31)requiredCount=260;if(Schema==32)requiredCount=263;if(Schema==33)requiredCount=270;if(Schema==34)requiredCount=271;if(Schema==35)requiredCount=279;if(Schema==36)requiredCount=282;if(Schema>=37)requiredCount=settings.Count();
    for(int current=0;current<requiredCount;current++) if(!Keys.Contains(settings.Definition(current).Key)) return false;
    if(Schema<=29 && (!Keys.Contains("requireBodyDisposition") || !Keys.Contains("dispositionTimeoutSeconds")))return false;
    if(Schema>=28 && Schema<=29 && (!Keys.Contains("respawnRequestsEnabled") || !Keys.Contains("respawnRequestCooldownSeconds")))return false;
@@ -252,7 +254,7 @@ class BCMM_SettingsStore
   if (!Replication.IsServer() || !m_Writable || m_Generation >= 1000000000) return false;
   FileIO.MakeDirectory(m_Directory);
   BCMM_SettingsDocument document = new BCMM_SettingsDocument();
-  document.Schema = 35;
+  document.Schema = 37;
   document.Generation = m_Generation + 1;
   for (int i = 0; i < settings.Count(); i++)
   {

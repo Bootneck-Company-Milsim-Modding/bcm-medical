@@ -1,0 +1,17 @@
+SizeLayoutWidgetClass {
+ Name "BCMMPatientStatusRow"
+ Slot LayoutSlot { HorizontalAlign 3 Padding 0 3 0 3 }
+ AllowHeightOverride 1 HeightOverride 52
+ AllowMinDesiredWidth 1 MinDesiredWidth 800
+ components { BCMM_GMPatientStatusUI {} }
+ {
+  TextWidgetClass {
+   Name "PatientStatus"
+   "Ignore Cursor" 1
+   Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 3 }
+   "Font Size" 16
+   Color 0.9 0.94 0.91 1
+   FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" }
+  }
+ }
+}

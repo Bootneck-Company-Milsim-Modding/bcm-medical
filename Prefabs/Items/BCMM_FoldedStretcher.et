@@ -1,0 +1,33 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "1BEA376429097301"
+ components {
+  BCMM_StretcherGadgetComponent "{67BC110000000003}" { m_bCanBeHeld 0 m_fClothesOffsetStrength 0 }
+  BaseLoadoutClothComponent "{67BC110000000002}" { AreaType BCMM_StretcherArea {} }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   ActionContexts + { UserActionContext { ContextName "bcmm_deploy_stretcher" Position PointInfo { Offset 0 0.1 0 } Radius 2 Omnidirectional 1 } }
+   additionalActions + {
+    BCMM_DeployStretcherAction "{1BEA376429097304}" { ParentContextList { "bcmm_deploy_stretcher" } UIInfo SCR_ActionUIInfo { Name "Unfold stretcher (30 seconds)" } Duration 30 VisibilityRange 2 }
+   }
+  }
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemAnimationAttributes ItemAnimationAttributes "{67BC110000000004}" {}
+    ItemDisplayName SCR_InventoryUIInfo "{5222EB4D07D865FA}" {
+     Name "Folded field stretcher"
+     Description "Equip in the dedicated stretcher slot. Drop it on the ground and hold unfold for 30 seconds to establish a CCP. An empty deployed stretcher takes 30 seconds to fold."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 1
+     SizeSetupStrategy Manual
+     ItemDimensions 10.38 10.14 72
+     ItemVolume 7578
+    }
+    CustomAttributes { PreviewRenderAttributes "{B4C0B4D71A258FEC}" { CameraPreset Top ItemRenderRotation 25 20 0 CameraDistanceToItem 1.38 FOV 35 } }
+    CommonItemType "BCMM_FOLDED_STRETCHER"
+    m_SlotType SLOT_GADGETS_STORAGE
+   }
+  }
+  MeshObject "{A8DDA767AF0E0FA7}" { Object "{08E378F55DCC4D5C}Assets/Medical/FoldedStretcher/BCMM_FoldedStretcher.xob" InheritVisibility 1 }
+  RigidBody "{C83410D6ED3C2D9B}" { Mass 1 }
+ }
+}

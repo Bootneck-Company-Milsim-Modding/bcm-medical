@@ -1,3 +1,98 @@
+# Current release reconciliation — 30 November 2026
+
+See [current release status](Docs/RELEASE-STATUS-20261130.md) for the 1.9.0.42 source repair, current runs, package identity and open acceptance gates. The sections below are historical evidence for their stated snapshots. They do not certify later changes. Detailed new evidence is external at the location recorded in QA-ARCHIVE-LOCATION.txt.
+
+Current accepted scope: 36 local native scenarios, 11 dedicated scenarios and eight packed-runtime scenarios on 1.9.0.42. The 100.77 MiB PAK contains 635 audited entries and 102 source-matching scripts. Physical mouse selection/Close passed; H, Escape and gameplay restoration remain unconfirmed. This is a local PC candidate; publisher-manifest, provenance and real-server/player gates remain in the linked release status.
+
+---
+
+# BCM Admin and medical interface theme — 9 November 2026, 20:44
+
+Renamed the visible BCM controls panel and pause-menu entry to BCM Admin. Both interfaces use the installed Group Menu's Roboto Bold heading font, regular Roboto Condensed button/body font, dark background with native blur, and WLib tab colours (selected 0.761/0.386/0.08). Added consistent left-aligned sentence-case buttons; medical text and panel enlarged for readability. Admin remains below Restart and below half-screen area. Clinical state colours retain their existing meaning.
+
+Native renderer inspection completed for both interfaces. Medical UI: 33 checks passed at 1600x1000 and 1280x720. Admin: 16 passed. Isolated packaged medical UI: 33 passed; isolated packaged Admin: 16 passed. Existing medical UI fixture was corrected to look for the moved lives input in Admin, switch to Circulation before the bleeding check, and locate bandaging by its label after tourniquets changed the row order. Failures are preserved in their original run logs.
+
+Refreshed main-project package: main-package-20261109-204350. data.pak 95,816,516 bytes (91.378 MiB), 535 entries, SHA-256 8a9958173122c121e172c102ce9efa6a1e6d6c13b6f204230a5e002eff054a7c. All 95 script entries match source. Only the two menu scripts and four menu layouts differ from the 20:00 package (431 bytes growth); medical simulation/assets and network authorization are unchanged. Archive audit contains no diagnostic tools or development payloads. ZIP integrity and all three extracted file hashes verified. Identity MCBMedical / 6AB4B3F3FD215919, released Reforger 1.9.0.37 PC, base dependency only.
+
+Evidence: group-theme-controls.log, group-theme-medical-ui.log, group-theme-medical-720p.log, group-theme-packed-ui.log and group-theme-packed-admin.log in the external medical-review archive. This theme revision was not given another dedicated multiplayer run; the preceding package's connected search/controls/persistence result remains historical evidence. No Workshop publication or live-server changes were made. Local payload manifest is not a publisher-generated upload manifest.
+
+---
+
+# BCM Medical server-test package — 9 November 2026, 20:03
+
+Built from the actual main MCB Medical project. Identity MCBMedical / 6AB4B3F3FD215919; released Arma Reforger 1.9.0.37 PC; base game dependency only. No Workshop upload or live-server change was made.
+
+UI changes: panel occupies 46.2% of screen area, Group Menu dark styling and amber active tabs, clearly bordered lives input, native suppression sliders with Save, live player-name search, and BCM entry immediately below Restart. Visual placement and both Lives/Suppression pages inspected in the native renderer.
+
+Validation:
+- Native controls regression: 16 checks passed, including the actual slider callback and Save, name filtering, no-match safety, duplicate-name tokens, clear, setting validation and life/reset actions.
+- Dedicated server with two real connected local clients: 726 server checks passed. Owning GM uses the production menu/search/button callbacks, selects the matching target, grants/removes/resets lives and changes suppression via slider. Target observes balances; GM account is not accidentally altered. Stale edits, non-GM edits and revoked GM authority are rejected. Both loose and packaged runs passed. Four native-menu search observations per run.
+- Separate process world restart: 690 checks passed; allowance ledger, same living body and partial blood are retained. Restart runner mounts byte-identical loose production scripts; the multiplayer phase itself mounts the isolated packaged addon on server and both clients.
+- Isolated packaged controls: 16 passed. Isolated packaged baseline: 687 passed. Counts include shared baseline checks and must not be added as unique coverage.
+- Local diagnostic identities and loopback networking; public Workshop/backend authentication and the real server's complete mod combination remain for server testing.
+
+Package: data.pak 95,816,085 bytes (91.377 MiB), 535 entries. SHA-256 ca2baa76c97adc54c900b0f53ead4ad79e9ec0ad456318f4a0ec5083a43ea526. All 95 script entries match source. Only the controls script and two controls layouts differ from the earlier tested medical package; all medical logic and assets are byte-identical. Growth is 1,764 bytes. No QA tools, diagnostic addon, authoring plugins, nested packages or development payloads included. Total three-file payload 95,898,317 bytes. Transfer ZIP verified by CRC and extracted-file hashes.
+
+The ZIP contains MCBMedical/addon.gproj, data.pak and resourceDatabase.rdb. Keep the three files together. Use this same build on the test server and clients, loaded as addon 6AB4B3F3FD215919 from a local addon search directory. For normal Workshop-based distribution, publish the updated main project through the existing Workshop workflow; this local ZIP does not update the Workshop entry.
+
+Evidence in external medical-review archive: compact-controls-final.log, compact-control-network.log, compact-packed-controls.log, compact-packed-baseline.log, compact-packed-network.log, life-admin-network-20261109-195907-179, life-admin-network-20261109-200132-365. Package directory includes archive-audit.json, archive-entries.json, package-comparison.json, local-upload-payload-manifest.json and transfer-archive.json. The local payload manifest is not a publisher-generated upload manifest; publication preflight remains separate.
+
+---
+Earlier validation history (package hashes below are historical):
+
+# BCM controls follow-up — 9 November 2026, 18:22
+
+Added live, case-insensitive player-name search with whitespace trimming, match count, clear action and duplicate-name token preservation. No-match results disable targeted life actions, and immediate clicks re-read the search field. All-player actions remain explicitly labelled as affecting all players. Replaced blue/teal styling with the installed native WLib button background/hover values and pause-menu amber accents (1, 0.597, 0.198), with a neutral dark panel.
+
+Native controls regression: 16 checks passed, covering filtering, duplicate identities, no-match safety, clearing, existing setting validation and life actions. The panel was visually inspected in the native game renderer. Evidence: `medical-review/control-search-final.log` and the current `ui-review-*` profile in the external 9 November archive. The package hash and audits below predate this UI follow-up; repack and inspect again before publishing.
+
+---
+# Player feedback test candidate — 9 November 2026
+
+Target: released Arma Reforger / Workbench 1.9.0.37. Main identity remains MCBMedical / 6AB4B3F3FD215919; base-game dependency only. No Workshop publication was performed.
+
+Changes: dedicated BCM pause-menu controls for lives, suppression and medic restrictions; 30-second default sutures and selected-region batch suturing; native limb tourniquets; unrestricted non-medic defaults; native treatment presentation with bulky procedure props hidden and injection needles retained; 500 mL and 1 L whole-blood/plasma bags with printed labels, fixed new-item capacities and proportional infusion duration. Existing saved server settings and finite item contents remain preserved. Saline's model and behaviour are retained.
+
+Validation completed with zero failures in each final run:
+
+- Deep clinical/model suite: 1,776 checks, including wound-pair, internal-source, arrest and medication combinations. This total includes shared baseline checks; separate fixture totals below must not be added as unique coverage.
+- Feedback/props/fluid capacities: 65 checks, including five wounds at five seconds = 25 seconds, excluded wounds, inventory retention, hidden suture prop, completion/cancellation cleanup (including cancellation during active animation), injection exception, each volume variant and finite state restoration.
+- Native tourniquets: 15 checks, including a wound healing during application and retaining the unused supply.
+- Controls: 11 native button-invoker checks. Dedicated GM/non-GM controls: 721 checks, followed by 690 checks in a separate native restart. Real RPCs cover grants, reset, stale writes, non-GM denial and revoked GM authority; balances and the existing partial-blood patient survive restart.
+- Dedicated owner/observer/late-join splint and dressing workflow: 692 server checks with matching client observations. Native hand animation with hidden prop was directly observed by owner and existing remote observer. Mid-animation late-join presentation itself is not claimed.
+- Longer native equipment, oxygen/medication and stretcher fixtures: 745, 717 and 705 checks respectively. Other successful fixtures cover native bandages, surgery, internal surgery, oxygen removal, fluid lines, clinical safety, lives and native consumable commit guards.
+- Isolated packed build: 687 baseline and 65 feedback checks passed with loose production files excluded. Controls (11) and tourniquets (15) also passed against the preceding package with byte-identical runtime resources; the only removed entries were five authoring plugins.
+
+Package audit: actual main-project PC package is 95,814,321 bytes (91.376 MiB), with 535 entries. SHA-256: `002116263b60eeac6993f7bf5feef29959ee48bfbe51e04981e7c65cedd2f94e`. All 95 packed script files match the current source bytes. No QA directories, authoring plugins, nested addons, old packages, downloaded tooling or source-model payloads are included. Growth of 4,316,211 bytes from the preceding 6 November package is explained chiefly by PVC normal/roughness maps, two additional meshes and four printed labels. The three-file local upload payload has a recorded size/hash manifest. A Workshop publisher-generated upload manifest has not been generated or uploaded, so this is a tested local/player candidate, not a completed publication preflight.
+
+Evidence and external tools: `C:/Users/ruanb/.codex/visualizations/2026/11/09/01a1c114-6b78-7320-959d-8d3d997a59df/medical-review`. Clean package and audits: `main-package-20261109-173426`. Native bag visuals were inspected in the game renderer. An early cancellation visibility defect was corrected and retested. Stale external fixture expectations for reusable kits, unrestricted access, separated bleeding/injury examinations and pelvis support were corrected against current source behaviour; original failed logs remain preserved.
+
+Remaining scope limits: physical mouse/controller navigation of the new panel still needs player acceptance; the automated desktop input did not reliably activate even native menu buttons, so native invoker tests were used. Tourniquets currently require the actor's own inventory; a patient's tourniquet must first be transferred. Existing saved restrictions are intentionally not overwritten by new defaults. No exhaustive claim is made for every arbitrary configuration, third-party addon combination or all long-duration multiplayer timing. Historical limitations below remain where not explicitly superseded.
+
+---
+# Current dedicated-server test candidate — 6 November 2026
+
+Target: released Arma Reforger / Workbench 1.9.0.37. Main project identity remains MCBMedical / 6AB4B3F3FD215919.
+
+The latest compiled build passes 1,811 automated checks with zero failures. Coverage includes 630 unordered pairs of the five supported wound causes across seven body regions, 14 generated internal-source cases, 288 corrected arrest combinations, 96 low-pressure negative controls and 49 ordered medication interaction cases with multiple wounds, internal sources and bilateral leg fractures.
+
+Three-player Arland dedicated-server checks verified ground and stretcher rescues, all seven internal-surgery regions, both native arm fracture repairs, finite medic-held fluid-line disconnect/reconnect, and completed wound closure after resuscitation. Final guide-only ordering changes were checked automatically after the last live gameplay run. A forced later stretcher pose transition was corrected and CPR then succeeded.
+
+Evidence, screenshots, logs and package audits are outside the addon at:
+C:/Users/ruanb/.codex/visualizations/2026/11/04/01a1a6f4-0dc3-7212-b682-b32a9f7d72c7/player-faults-20261105/rescue-coverage-20261106.json
+
+This is a player dedicated-server test candidate, not a guarantee of every injury severity, timing, arbitrary GM configuration or third-party addon combination. Native death and terminal states remain irreversible. The new supplier-held drip intentionally disconnects across restart; a fresh whole-world restart test specifically for that fallback remains unperformed. CPR hand placement remains a deferred refinement.
+
+No publication has been performed. Historical validation below is retained with its original dates and scope.
+
+---
+
+# Current player-test status — 5 November 2026
+
+Target: released Arma Reforger and Workbench 1.9.0.37. The approved CPR enter, loop and exit animations are installed in the main project. A main-project PC package contains 486 runtime entries; only those three animation assets differ from the preceding clean 1.9 package. Local two-rendered-player dedicated-server preview evidence and package verification are archived outside the addon.
+
+This is a player-test candidate, not a completed full-regression acceptance. Earlier continuous runs were interrupted or stopped; no uninterrupted 30–45-minute final-build pass is claimed. CPR hand placement remains a deferred refinement. Historical results below retain their original scope and versions.
+
 # BCM Medical validation
 
 

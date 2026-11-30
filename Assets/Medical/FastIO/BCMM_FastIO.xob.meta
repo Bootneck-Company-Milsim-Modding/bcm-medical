@@ -1,0 +1,63 @@
+MetaFileClass {
+ Name "{6EBBF77C675D4915}Assets/Medical/FastIO/BCMM_FastIO.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{55818CDDC5DC4FAA}" {
+     SourceMaterial "Handle"
+     AssignedMaterial "{8F2DAF5E7B354EF9}Assets/Medical/FastIO/Data/Handle.emat"
+    }
+    MaterialAssignClass "{D8D22C44367445D6}" {
+     SourceMaterial "Cap1"
+     AssignedMaterial "{DBBBE37AFCEA43BB}Assets/Medical/FastIO/Data/Cap1.emat"
+    }
+    MaterialAssignClass "{0D6B1C0274C04560}" {
+     SourceMaterial "Cap2"
+     AssignedMaterial "{DC7A21C4D6C94DCF}Assets/Medical/FastIO/Data/Cap2.emat"
+    }
+    MaterialAssignClass "{243561BE5FA9448C}" {
+     SourceMaterial "Cap3"
+     AssignedMaterial "{230304BB8C224C71}Assets/Medical/FastIO/Data/Cap3.emat"
+    }
+    MaterialAssignClass "{6F4B08D57D24454E}" {
+     SourceMaterial "Needles_Multi"
+     AssignedMaterial "{DBD3D78763ED425E}Assets/Medical/FastIO/Data/Needles_Multi.emat"
+    }
+    MaterialAssignClass "{8C581E06400040A2}" {
+     SourceMaterial "Needle_Center"
+     AssignedMaterial "{0488462441934425}Assets/Medical/FastIO/Data/Needle_Center.emat"
+    }
+    MaterialAssignClass "{EAE0C21820D247C0}" {
+     SourceMaterial "HandleCap"
+     AssignedMaterial "{B41A2A327DB744A3}Assets/Medical/FastIO/Data/HandleCap.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_FastIO {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_FastIO {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

@@ -1,0 +1,4 @@
+MetaFileClass {
+ Name "{1BEA376429097302}Prefabs/Items/BCMM_FoldedStretcher.et"
+ Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} }
+}

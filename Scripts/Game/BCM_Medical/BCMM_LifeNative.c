@@ -118,6 +118,7 @@ modded class SCR_BaseGameMode
   SCR_PlayerController player = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
   if (!account || !player) return;
   SCR_BaseGameMode mode=SCR_BaseGameMode.Cast(this);
+  mode.BCMM_UpdateRosterLives(playerId, account.Ledger.RemainingDeployments(BCMM_ReadSetting("totalLives")));
   player.BCMM_SendLifeStatus(account.Ledger.RemainingDeployments(BCMM_ReadSetting("totalLives")), account.Ledger.IsAlive(), BCMM_ReadSetting("livesEnabled") > 0.5);
  }
  protected void BCMM_PublishAllLifeStates()

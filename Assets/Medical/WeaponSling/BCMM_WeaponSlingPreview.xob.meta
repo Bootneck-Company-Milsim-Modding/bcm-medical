@@ -1,0 +1,63 @@
+MetaFileClass {
+ Name "{67BC110000000030}Assets/Medical/WeaponSling/BCMM_WeaponSlingPreview.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6ABCD577E6787317}" {
+     SourceMaterial "BCMM_WeaponSling_M0"
+     AssignedMaterial "{67BC110000000040}Assets/Medical/WeaponSling/Data/Preview_0.emat"
+    }
+    MaterialAssignClass "{6ABCD577E678734A}" {
+     SourceMaterial "BCMM_WeaponSling_M1"
+     AssignedMaterial "{67BC110000000041}Assets/Medical/WeaponSling/Data/Preview_1.emat"
+    }
+    MaterialAssignClass "{6ABCD577E67873E7}" {
+     SourceMaterial "BCMM_WeaponSling_M2"
+     AssignedMaterial "{67BC110000000042}Assets/Medical/WeaponSling/Data/Preview_2.emat"
+    }
+    MaterialAssignClass "{6ABCD577E67873F6}" {
+     SourceMaterial "BCMM_WeaponSling_M3"
+     AssignedMaterial "{67BC110000000043}Assets/Medical/WeaponSling/Data/Preview_3.emat"
+    }
+    MaterialAssignClass "{6ABCD577E67873C9}" {
+     SourceMaterial "BCMM_WeaponSling_M4"
+     AssignedMaterial "{67BC110000000044}Assets/Medical/WeaponSling/Data/Preview_4.emat"
+    }
+    MaterialAssignClass "{6ABCD577E67873DA}" {
+     SourceMaterial "BCMM_WeaponSling_M5"
+     AssignedMaterial "{67BC110000000045}Assets/Medical/WeaponSling/Data/Preview_5.emat"
+    }
+    MaterialAssignClass "{6ABCD577E678722F}" {
+     SourceMaterial "BCMM_WeaponSling_M6"
+     AssignedMaterial "{67BC110000000046}Assets/Medical/WeaponSling/Data/Preview_6.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_WeaponSling {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_WeaponSling {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 0.2
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

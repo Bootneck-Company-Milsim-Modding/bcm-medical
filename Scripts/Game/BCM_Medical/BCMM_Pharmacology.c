@@ -1,5 +1,5 @@
 // Original BCM game pharmacology. Values are abstract game units, never real doses.
-enum BCMM_MedicationKind { MORPHINE, NALOXONE, EPINEPHRINE, TXA, PARACETAMOL, FENTANYL }
+enum BCMM_MedicationKind { MORPHINE, NALOXONE, EPINEPHRINE, TXA, PARACETAMOL, FENTANYL, SEDATIVE }
 class BCMM_MedicationDose
 {
  int Kind;
@@ -8,7 +8,7 @@ class BCMM_MedicationDose
 class BCMM_Pharmacology
 {
  protected ref array<ref BCMM_MedicationDose> m_Doses = {};
- protected ref array<float> m_LastDose = {-100000, -100000, -100000, -100000, -100000, -100000};
+ protected ref array<float> m_LastDose = {-100000, -100000, -100000, -100000, -100000, -100000, -100000};
  protected float m_Time;
  float Pain;
  float OpioidEffect;
@@ -24,6 +24,7 @@ class BCMM_Pharmacology
   if (kind == BCMM_MedicationKind.TXA) return "TXA";
   if(kind==BCMM_MedicationKind.PARACETAMOL) { return "Paracetamol tablets"; }
   if(kind==BCMM_MedicationKind.FENTANYL) { return "Fentanyl"; }
+  if (kind==BCMM_MedicationKind.SEDATIVE) return "BCM sedative";
   return "Unknown medication";
  }
  static string Prefix(int kind)
@@ -35,6 +36,12 @@ class BCMM_Pharmacology
   if(kind==BCMM_MedicationKind.FENTANYL) { return "fentanyl"; }
   return "epinephrine";
  }
+ bool IsSedated() { return HasActiveKind(BCMM_MedicationKind.SEDATIVE); }
+ float StabilisationScale(notnull BCMM_Settings settings)
+ {
+  if (!IsSedated()) return 1;
+  return 1-Math.Clamp(settings.Get("sedativeStabilisationPercent"),0,90)*0.01;
+ }
  bool HasActiveOpioid() { return HasActiveKind(BCMM_MedicationKind.MORPHINE) || HasActiveKind(BCMM_MedicationKind.FENTANYL); }
  static float DoseStrengthCurve(float age,float onset,float duration) { if(age<onset) { return age/onset; }return Math.Clamp(1-(age-onset)/duration,0,1); }
  float ClotWearScale(notnull BCMM_Settings settings)
@@ -43,7 +50,9 @@ class BCMM_Pharmacology
  }
  bool CanAdminister(int kind, notnull BCMM_Settings settings)
  {
-  if (kind < 0 || kind > BCMM_MedicationKind.FENTANYL) return false;
+  if (kind < 0 || kind > BCMM_MedicationKind.SEDATIVE) return false;
+  if (kind==BCMM_MedicationKind.SEDATIVE) return !IsSedated();
+  if (kind==BCMM_MedicationKind.EPINEPHRINE && IsSedated()) return true;
   float repeat = settings.Get("medicationRepeatSeconds");
   if (kind == BCMM_MedicationKind.TXA) repeat = settings.Get("txaRepeatSeconds");
 
@@ -58,6 +67,8 @@ class BCMM_Pharmacology
  bool Administer(int kind, notnull BCMM_Settings settings)
  {
   if (!CanAdminister(kind, settings)) return false;
+  if (kind==BCMM_MedicationKind.EPINEPHRINE)
+   for (int i=m_Doses.Count()-1;i>=0;i--) if (m_Doses[i].Kind==BCMM_MedicationKind.SEDATIVE) m_Doses.Remove(i);
   BCMM_MedicationDose dose = new BCMM_MedicationDose();
   dose.Kind = kind;
   m_Doses.Insert(dose);
@@ -89,6 +100,11 @@ class BCMM_Pharmacology
   {
    BCMM_MedicationDose dose = m_Doses[i];
    dose.Age += seconds;
+   if (dose.Kind==BCMM_MedicationKind.SEDATIVE)
+   {
+    if (dose.Age>=settings.Get("sedativeDurationSeconds")) m_Doses.Remove(i);
+    continue;
+   }
    float strength = Strength(dose, settings);
    float residual;
    if(dose.Kind==BCMM_MedicationKind.FENTANYL) { residual=BCMM_Pharmacology.DoseStrengthCurve(dose.Age,settings.Get("fentanylRespiratoryOnsetSeconds"),settings.Get("fentanylRespiratoryDurationSeconds"));fentanylResidual+=residual;fentanylPain+=strength; }
@@ -136,8 +152,8 @@ class BCMM_Pharmacology
  {
   string result = "Recorded BCM medication:";
   if (m_Doses.IsEmpty()) return result + "\nNone still active";
-  array<int> counts = {0, 0, 0, 0, 0, 0};
-  array<float> latest = {1000000, 1000000, 1000000, 1000000, 1000000, 1000000};
+  array<int> counts = {0, 0, 0, 0, 0, 0, 0};
+  array<float> latest = {1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000};
   foreach (BCMM_MedicationDose dose : m_Doses)
   {
    counts[dose.Kind] = counts[dose.Kind] + 1;

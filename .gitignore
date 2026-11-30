@@ -14,3 +14,16 @@ __pycache__/
 QA-ARCHIVE-LOCATION.txt
 *.pak
 *.zip
+
+# Editable donor models and source maps stay local; this repository is public.
+# Compiled runtime resources and their metadata remain versioned.
+/Assets/**/*.blend
+/Assets/**/*.fbx
+/Assets/**/*.txo
+/Assets/**/*.png
+/Assets/**/*.tga
+/Assets/**/*.tif
+/Assets/**/*.tiff
+/Assets/**/*.jpg
+/Assets/**/*.jpeg
+/Assets/**/*.psd

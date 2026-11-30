@@ -1,0 +1,1 @@
+MetaFileClass { Name "{67BC1170BA800013}Prefabs/MedicalVisuals/BCMM_FastIOCover.et" Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} } }

@@ -4,6 +4,8 @@ class BCMM_SlingWeaponClaim
  IEntity Actor;
  IEntity Weapon;
  IEntity Sling;
+ BaseInventoryStorageComponent OriginalStorage;
+ int OriginalSlot;
  float Expires;
  bool DropObserved;
 }
@@ -42,6 +44,12 @@ class BCMM_WeaponRetention
   IEntity sling=FindSling(inventory);if(policy==1 && !sling)return;
   BCMM_SlingWeaponClaim claim=new BCMM_SlingWeaponClaim();
   claim.Actor=actor;claim.Weapon=weapon;claim.Sling=sling;claim.Expires=GetGame().GetWorld().GetWorldTime()+2500;
+  InventoryItemComponent item = InventoryItemComponent.Cast(weapon.FindComponent(InventoryItemComponent));
+  if (item && item.GetParentSlot())
+  {
+   claim.OriginalStorage = item.GetParentSlot().GetStorage();
+   claim.OriginalSlot = item.GetParentSlot().GetID();
+  }
   s_Claims.Set(actor,claim);
   GetGame().GetCallqueue().CallLater(Expire,3000,false,actor,claim);
  }
@@ -57,7 +65,7 @@ class BCMM_WeaponRetention
   if(GetGame().GetWorld().GetWorldTime()>claim.Expires)return;
   claim.DropObserved=true;
   // Let the native drop transaction finish before reinserting its original entity.
-  GetGame().GetCallqueue().CallLater(Restore,1,false,actor,claim);
+  GetGame().GetCallqueue().CallLater(Restore,150,false,actor,claim);
  }
  static void Restore(IEntity actor,BCMM_SlingWeaponClaim claim)
  {
@@ -75,6 +83,7 @@ class BCMM_WeaponRetention
   InventoryItemComponent item=InventoryItemComponent.Cast(claim.Weapon.FindComponent(InventoryItemComponent));
   if(!item || item.GetParentSlot())return;
   if(vector.Distance(actor.GetOrigin(),claim.Weapon.GetOrigin())>2)return;
+  if (claim.OriginalStorage && inventory.TryInsertItemInStorage(claim.Weapon, claim.OriginalStorage, claim.OriginalSlot)) return;
   inventory.TryInsertItem(claim.Weapon,EStoragePurpose.PURPOSE_ANY);
  }
 }

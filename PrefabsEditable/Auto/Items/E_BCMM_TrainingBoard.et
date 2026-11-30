@@ -1,0 +1,81 @@
+GenericEntity : "{C6B86C6BD76EA814}Prefabs/Structures/Civilian/BoardMap_01/BoardMap_01.et" {
+ ID "B6C4ED1CA127F302"
+ components {
+  BCMM_Training_SpawnerComponent "{B6C4ED1CA127F303}" {
+  }
+  SCR_EditableEntityComponent "{B6C4ED1CA127F304}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{B6C4ED1CA127F305}" {
+    Name "BCM Casualty Simulator"
+    Description "Configure and spawn training casualties. Optional step-by-step treatment guide within 50 metres."
+    m_Image "{6AB4B3F3FD215005}UI/Textures/BCMM/CompanyLogo.edds"
+    m_aAuthoredLabels {
+     FACTION_NONE CONTENT_MODDED BCMM_CONTENT
+    }
+    m_aAutoLabels {
+     THEME_MILITARY ENTITYTYPE_OBJECT SIZE_S
+    }
+   }
+   m_bAutoRegister ALWAYS
+  }
+  SCR_PreviewEntityComponent "{B6C4ED1CA127F331}" : "{6CADA7A88A6265FD}Prefabs/Editor/Components/PreviewEntityComponentClass.ct" {
+   m_bRuntime 0
+   m_aEntries {
+    SCR_BasePreviewEntry "{B6C4ED1CA127F332}" {
+     m_iParentID -1
+     // Game Master previews do not automatically inherit the visual mesh from
+     // the runtime BoardMap prefab, so reference the board model explicitly.
+     m_Mesh "{1095E0ABB62CEB03}Assets/Structures/Civilian/BoardMap_01/BoardMap_01.xob"
+     m_Flags 0
+     m_Shape MESH
+     m_iPivotID ""
+     m_vScale 1 1 1
+     m_vPosition 0 0 0
+     m_vAngles 0 0 0
+    }
+   }
+  }
+  ActionsManagerComponent "{B6C4ED1CA127F307}" {
+   ActionContexts {
+    UserActionContext "{B6C4ED1CA127F308}" {
+     ContextName "default"
+     Position PointInfo "{B6C4ED1CA127F309}" {
+      Offset 0 1.3 0
+     }
+     Radius 1
+    }
+   }
+   additionalActions {
+    BCMM_Training_CycleBodyPartAction "{B6C4ED1CA127F30A}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F30B}" { Name "Wound location" } "Sort Priority" 1 }
+    BCMM_Training_CycleSeverityAction "{B6C4ED1CA127F30C}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F30D}" { Name "Wound severity" } "Sort Priority" 2 }
+    BCMM_Training_ToggleBleedingAction "{B6C4ED1CA127F30E}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F30F}" { Name "Wound bleeding" } "Sort Priority" 3 }
+    BCMM_Training_AddWoundAction "{B6C4ED1CA127F310}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F311}" { Name "Add another wound" } "Sort Priority" 4 }
+    BCMM_Training_CyclePneumothoraxAction "{B6C4ED1CA127F312}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F313}" { Name "Chest injury" } "Sort Priority" 5 }
+    BCMM_Training_ToggleAirwayObstructionAction "{B6C4ED1CA127F314}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F315}" { Name "Tongue obstruction" } "Sort Priority" 6 }
+    BCMM_Training_ToggleAirwayOcclusionAction "{B6C4ED1CA127F317}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F318}" { Name "Vomit occlusion" } "Sort Priority" 7 }
+    BCMM_Training_CycleBloodLossAction "{B6C4ED1CA127F319}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F31A}" { Name "Starting blood loss" } "Sort Priority" 8 }
+    BCMM_Training_CycleConsciousnessAction "{B6C4ED1CA127F31B}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F31C}" { Name "Initial state" } "Sort Priority" 9 }
+    BCMM_Training_CycleConfiguredCountAction "{B6C4ED1CA127F32D}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F32E}" { Name "Configured casualty count" } "Sort Priority" 10 }
+    BCMM_Training_SpawnConfiguredAction "{B6C4ED1CA127F31D}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F31E}" { Name "Spawn configured casualty" } "Sort Priority" 11 }
+    BCMM_Training_ClearBuilderAction "{B6C4ED1CA127F31F}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F320}" { Name "Clear configured casualty" } "Sort Priority" 12 }
+    BCMM_Training_CycleRandomCountAction "{B6C4ED1CA127F321}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F322}" { Name "Random casualty count" } "Sort Priority" 13 }
+    BCMM_Training_SpawnRandomGroupAction "{B6C4ED1CA127F323}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F324}" { Name "Spawn random casualties" } "Sort Priority" 14 }
+    BCMM_Training_CyclePresetSlotAction "{B6C4ED1CA127F325}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F326}" { Name "Preset slot" } "Sort Priority" 15 }
+    BCMM_Training_SavePresetAction "{B6C4ED1CA127F327}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F328}" { Name "Save casualty preset" } "Sort Priority" 16 }
+    BCMM_Training_LoadPresetAction "{B6C4ED1CA127F329}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F32A}" { Name "Load casualty preset" } "Sort Priority" 17 }
+    BCMM_Training_DeletePresetAction "{B6C4ED1CA127F32B}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F32C}" { Name "Delete casualty preset" } "Sort Priority" 18 }
+    BCMM_Training_ClearSpawnedCasualtiesAction "{B6C4ED1CA127F32F}" { ParentContextList { "default" } UIInfo UIInfo "{B6C4ED1CA127F330}" { Name "Clear spawned casualties" } "Sort Priority" 19 }
+   }
+  }
+ }
+ {
+  GenericEntity {
+   ID "6A1F49AFA9844B9E"
+   components {
+    MeshObject "{6A1F49AF5501ACE0}" {
+     Object "{94CE90A845ADE929}Assets/Items/Equipment/Maps/Map_Paper_02/Map_Paper_02.xob"
+    }
+   }
+   coords 0.098 -1.168 -1.939
+  }
+ }
+}

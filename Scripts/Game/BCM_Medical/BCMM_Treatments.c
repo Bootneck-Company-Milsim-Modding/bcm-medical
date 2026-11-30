@@ -2,6 +2,13 @@
 // equipment procedures and the full medical panel are separate pending work.
 class BCMM_TreatmentAccess
 {
+ static void LowerWeapon(ChimeraCharacter actor)
+ {
+  if (!actor) return;
+  CharacterControllerComponent controller = actor.GetCharacterController();
+  controller.SetWeaponRaised(false);
+  controller.SetFireWeaponWanted(false);
+ }
  static float Setting(string key)
  {
   SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
@@ -9,7 +16,7 @@ class BCMM_TreatmentAccess
   BCMM_Settings defaults = new BCMM_Settings();
   return defaults.Get(key);
  }
- static bool CanReach(IEntity actor, IEntity patient)
+ static bool CanReach(IEntity actor, IEntity patient, bool allowPositionSettling = false)
  {
   if (!actor || !patient) return false;
   if(BCMM_LivingTransport.ForParticipant(actor) || BCMM_LivingTransport.ForParticipant(patient))return false;
@@ -17,8 +24,9 @@ class BCMM_TreatmentAccess
   ChimeraCharacter casualty = ChimeraCharacter.Cast(patient);
   if (!medic || !casualty) return false;
   CharacterControllerComponent controller = medic.GetCharacterController();
-  if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE || controller.IsUnconscious() || controller.IsSwimming() || controller.IsFalling() || medic.IsInVehicle()) return false;
+  if (!controller || controller.GetLifeState() != ECharacterLifeState.ALIVE || controller.IsUnconscious() || controller.IsSwimming() || (controller.IsFalling() && !allowPositionSettling) || medic.IsInVehicle()) return false;
   if (casualty.GetCharacterController().GetLifeState() == ECharacterLifeState.DEAD) return false;
+  if (actor == patient) return true;
   if (vector.Distance(actor.GetOrigin(), patient.GetOrigin()) > Setting("treatmentRangeMetres")) return false;
   TraceParam trace = new TraceParam();
   trace.Start = medic.EyePosition();
@@ -27,7 +35,17 @@ class BCMM_TreatmentAccess
   trace.LayerMask = EPhysicsLayerPresets.Projectile;
   array<IEntity> exclusions = {actor, patient};
   trace.ExcludeArray = exclusions;
-  return actor.GetWorld().TraceMove(trace) >= 0.99;
+  for (int probe = 0; probe < 16; probe++)
+  {
+   if (actor.GetWorld().TraceMove(trace) >= 0.99) return true;
+   IEntity hit = trace.TraceEnt;
+   if (!hit || exclusions.Contains(hit)) return false;
+   IEntity parent = hit.GetParent();
+   while (parent && parent != actor && parent != patient) parent = parent.GetParent();
+   if (!parent) return false;
+   exclusions.Insert(hit); trace.ExcludeArray = exclusions;
+  }
+  return false;
  }
  static bool CanExamine(IEntity actor, IEntity patient)
  {
@@ -111,9 +129,11 @@ class BCMM_CPRSession
   IEntity actor = player.GetControlledEntity();
   if (actor == target || !BCMM_TreatmentAccess.CanReach(actor, target)) return 0;
   ChimeraCharacter medic = ChimeraCharacter.Cast(actor);
-  if (medic.GetCharacterController().IsUsingItem() || medic.GetCharacterController().IsWeaponRaised() || BCMM_SplintTreatment.IsBusy(actor, target)) return 0;
+  BCMM_TreatmentAccess.LowerWeapon(medic);
+  if (medic.GetCharacterController().IsUsingItem() || BCMM_SplintTreatment.IsBusy(actor, target)) return 0;
   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
   if (!medical || medical.IsDestroyed() || medical.BCMM_GetPatient().HasCompressions() || medical.BCMM_GetPatient().HasSpontaneousCirculation || medical.BCMM_GetPatient().Terminal) return 0;
+  if (medical.BCMM_GetPatient().InRecoveryPosition || !BCMM_RecoveryPosition.OnBack(target)) { player.BCMM_TreatmentFeedback("Place the casualty on their back before starting CPR."); return 0; }
   foreach (BCMM_CPRSession reserved : s_Sessions) if (reserved.Target == target) return 0;
   int token = ++s_NextToken;
   // Reserve the casualty first; effective CPR begins only after native playback settles.
@@ -138,10 +158,11 @@ class BCMM_CPRSession
   if (session.Preparing)
   {
    SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(ChimeraCharacter.Cast(session.Actor).GetCharacterController());
-   if (!controller.IsLoitering() || controller.GetMovementInput().Length() > 0.1) return true;
+   if (!controller.IsLoitering() || controller.IsFalling() || controller.GetMovementInput().Length() > 0.1) return true;
    if (!controller.GetScrInputContext().m_CustomAnimData || controller.GetScrInputContext().m_CustomAnimData.m_sGraphName != BCMM_CPRAnimation.GRAPH) return true;
    SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(session.Target.FindComponent(SCR_CharacterDamageManagerComponent));
    if (!medical.BCMM_GetPatient().StartCompressions(session.ActorId, session.Token)) return false;
+   medical.BCMM_PublishCompressionPulse();
    session.Preparing = false;
    session.StartPosition = session.Actor.GetOrigin();
   }
@@ -150,14 +171,15 @@ class BCMM_CPRSession
  }
  protected bool Valid()
  {
-  if (!Player || Player.GetControlledEntity() != Actor || !BCMM_TreatmentAccess.CanReach(Actor, Target)) return false;
+  if (!Player || Player.GetControlledEntity() != Actor || !BCMM_TreatmentAccess.CanReach(Actor, Target, Preparing)) return false;
   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(Target.FindComponent(SCR_CharacterDamageManagerComponent));
   ChimeraCharacter medic = ChimeraCharacter.Cast(Actor);
-  if (!medic || medic.GetCharacterController().IsWeaponRaised() || (!Preparing && medic.GetCharacterController().GetMovementInput().Length() > 0.1)) return false;
+  BCMM_TreatmentAccess.LowerWeapon(medic);
+  if (!medic || (!Preparing && medic.GetCharacterController().GetMovementInput().Length() > 0.1)) return false;
   if (!Preparing && !BCMM_CPRAnimation.IsActive(Actor)) return false;
   float tolerance = BCMM_TreatmentAccess.Setting("treatmentMovementToleranceMetres");
   if (!Preparing && vector.DistanceSqXZ(Actor.GetOrigin(), StartPosition) > tolerance * tolerance) return false;
-  return medical && !medical.IsDestroyed() && !medical.BCMM_GetPatient().HasSpontaneousCirculation && (Preparing || medical.BCMM_GetPatient().OwnsCompressions(ActorId, Token));
+  return medical && !medical.BCMM_GetPatient().InRecoveryPosition && BCMM_RecoveryPosition.OnBack(Target) && !medical.IsDestroyed() && !medical.BCMM_GetPatient().HasSpontaneousCirculation && (Preparing || medical.BCMM_GetPatient().OwnsCompressions(ActorId, Token));
  }
  static void Stop(SCR_PlayerController player, int token)
  {
@@ -168,9 +190,24 @@ class BCMM_CPRSession
  }
  protected void End()
  {
+  string visualQA;
+  if (System.GetCLIParam("bcmmIsland", visualQA))
+   {
+    PrintFormat("BCMM_CPR_END preparing=%1 reachable=%2 back=%3 active=%4 remaining=%5", Preparing, BCMM_TreatmentAccess.CanReach(Actor, Target), BCMM_RecoveryPosition.OnBack(Target), BCMM_CPRAnimation.IsActive(Actor), Deadline - GetGame().GetWorld().GetWorldTime() * 0.001);
+    if(Actor && Target)
+    {
+     ChimeraCharacter debugActor=ChimeraCharacter.Cast(Actor);
+     SCR_CharacterDamageManagerComponent debugMedical=SCR_CharacterDamageManagerComponent.Cast(Target.FindComponent(SCR_CharacterDamageManagerComponent));
+     if(debugActor && debugMedical)PrintFormat("BCMM_CPR_END_DETAIL actor=%1 start=%2 movement=%3 owns=%4 spontaneous=%5 token=%6",Actor.GetOrigin(),StartPosition,debugActor.GetCharacterController().GetMovementInput(),debugMedical.BCMM_GetPatient().OwnsCompressions(ActorId,Token),debugMedical.BCMM_GetPatient().HasSpontaneousCirculation,Token);
+    }
+   }
   SCR_CharacterDamageManagerComponent medical;
   if (Target) medical = SCR_CharacterDamageManagerComponent.Cast(Target.FindComponent(SCR_CharacterDamageManagerComponent));
-  if (medical) medical.BCMM_GetPatient().StopCompressions(ActorId, Token);
+  if (medical)
+  {
+   medical.BCMM_GetPatient().StopCompressions(ActorId, Token);
+   medical.BCMM_PublishCompressionPulse();
+  }
   if (Player)
   {
    Player.BCMM_BroadcastCPRAnimationStop(BCMM_BodyBagComponent.Id(Actor));
@@ -249,8 +286,7 @@ modded class SCR_PlayerController
  {
   m_BCMMLastExamination = summary;
   if (BCMM_MedicalMenu.ReceiveAssessment(target, summary)) return;
-  SCR_PopUpNotification notification = SCR_PopUpNotification.GetInstance();
-  if (notification) notification.PopupMsg(summary, duration: 10);
+  BCMM_ProcedureHUD.Notify(summary);
  }
  void BCMM_RequestCPR(IEntity target)
  {
@@ -401,5 +437,27 @@ modded class SCR_CharacterControllerComponent
   if (!player) return;
   SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
   if (controller) controller.BCMM_PrepareCPRControls(owner, am);
+ }
+}
+
+class BCMM_RecoveryPositionAction : BCMM_ExamineAction
+{
+ override bool CanBeShownScript(IEntity user)
+ {
+  ChimeraCharacter patient=ChimeraCharacter.Cast(GetOwner());
+  return patient && user!=patient && patient.GetCharacterController().IsUnconscious() && !BCMM_StretcherComponent.OnAnotherStretcher(patient) && super.CanBeShownScript(user);
+ }
+ override void PerformAction(IEntity pOwnerEntity,IEntity pUserEntity)
+ {
+  SCR_PlayerController player=SCR_PlayerController.Cast(GetGame().GetPlayerController());
+  if (player) player.BCMM_RequestPosition(pOwnerEntity,4);
+ }
+}
+class BCMM_SupinePositionAction : BCMM_RecoveryPositionAction
+{
+ override void PerformAction(IEntity pOwnerEntity,IEntity pUserEntity)
+ {
+  SCR_PlayerController player=SCR_PlayerController.Cast(GetGame().GetPlayerController());
+  if (player) player.BCMM_RequestPosition(pOwnerEntity,1);
  }
 }

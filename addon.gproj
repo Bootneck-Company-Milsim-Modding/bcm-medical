@@ -10,7 +10,6 @@ GameProject {
    WidgetManagerSettings WidgetManagerSettings "{6AB4B3F3FD21F201}" {
     StringTables {
      StringTableDefinition "{6AB4B3F3FD21F202}" {
-      StringTableSource "{6AB4B3F3FD21F001}Language/BCMM_Remains.st"
       Languages {
        LanguageDefinition "{6AB4B3F3FD21F203}" {
         Code "en_us"

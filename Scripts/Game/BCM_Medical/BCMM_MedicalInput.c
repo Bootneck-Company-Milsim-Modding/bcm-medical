@@ -3,31 +3,73 @@ modded enum SCR_EActionPrefixType { BCMM_MEDICAL_OPEN = 684002 }
 class BCMM_MedicalInput : Managed
 {
  protected static ref BCMM_MedicalInput s_Instance;
+ protected static bool s_OpenHeld;
+ protected static bool s_ReleaseHeld;
+ static void Update()
+ {
+  InputManager input = GetGame().GetInputManager();
+  PlayerController player = GetGame().GetPlayerController();
+  if (!input || !player || !ChimeraCharacter.Cast(player.GetControlledEntity())) return;
+  if (BCMM_MedicalMenu.Current()) return;
+  if (GetGame().GetMenuManager().IsAnyMenuOpen() || SCR_EditorManagerEntity.IsOpenedInstance()) return;
+  input.ActivateContext("BCMM_MedicalGameplayContext");
+  Ensure();
+  s_Instance.ReadShortcuts(input, null);
+ }
+ protected void ReadShortcuts(InputManager input, BCMM_MedicalMenu panel)
+ {
+  bool open = ShortcutPressed(input, "BCMM_OpenMedical");
+  bool release = ShortcutPressed(input, "BCMM_ReleaseCasualty");
+  if (open && !s_OpenHeld)
+  {
+   if (panel) GetGame().GetCallqueue().CallLater(CloseCurrentPanel,0,false,panel);
+   else OpenMedical();
+  }
+  if (release && !s_ReleaseHeld) ReleaseCasualty();
+  s_OpenHeld = open;
+  s_ReleaseHeld = release;
+ }
+ protected bool ShortcutPressed(InputManager input, string action)
+ {
+  return input.GetActionTriggered(action);
+ }
+ static void UpdateMenu(BCMM_MedicalMenu panel)
+ {
+  InputManager input = GetGame().GetInputManager();
+  if (!input || GetGame().GetMenuManager().GetTopMenu() != panel) return;
+  Ensure();
+  s_Instance.ReadShortcuts(input, panel);
+ }
  static void Ensure()
  {
-  if (s_Instance || !GetGame().GetInputManager() || !GetGame().GetPlayerController()) return;
-  s_Instance = new BCMM_MedicalInput();
-  GetGame().GetInputManager().AddActionListener("BCMM_OpenMedical", EActionTrigger.DOWN, s_Instance.OpenMedical);
+  if (!s_Instance) s_Instance = new BCMM_MedicalInput();
  }
  static void Reset()
  {
-  if (s_Instance && GetGame().GetInputManager()) GetGame().GetInputManager().RemoveActionListener("BCMM_OpenMedical", EActionTrigger.DOWN, s_Instance.OpenMedical);
   s_Instance = null;
+  s_OpenHeld = false;
+  s_ReleaseHeld = false;
   BCMM_ProcedureHUD.Reset();
+ }
+ protected static void ReleaseCasualty()
+ {
+  SCR_PlayerController player = SCR_PlayerController.Cast(GetGame().GetPlayerController());
+  if (player) { player.BCMM_RequestLivingTransport(null, 6); player.BCMM_RequestReleaseBag(); }
  }
  protected void OpenMedical()
  {
-  if (BCMM_MedicalMenu.Current())
-  {
-   // Leave input dispatch before removing the menu and its input listeners.
-   // Bind the callback to this exact panel so a later view cannot be closed.
-   GetGame().GetCallqueue().CallLater(CloseCurrentPanel,0,false,BCMM_MedicalMenu.Current());return;
-  }
   SCR_PlayerController player = SCR_PlayerController.Cast(GetGame().GetPlayerController());
   if (!player || !player.GetControlledEntity()) return;
   ChimeraCharacter actor = ChimeraCharacter.Cast(player.GetControlledEntity());
   if (!actor || actor.GetCharacterController().IsUnconscious() || actor.GetCharacterController().GetLifeState() != ECharacterLifeState.ALIVE) return;
   IEntity target = BCMM_AssessmentTargets.LookingAt(actor);
+  if (!target) target = actor;
+  GetGame().GetCallqueue().CallLater(OpenPanel,0,false,actor,target);
+ }
+ protected static void OpenPanel(IEntity actor, IEntity target)
+ {
+  PlayerController player = GetGame().GetPlayerController();
+  if (!player || !actor || player.GetControlledEntity() != actor || GetGame().GetMenuManager().IsAnyMenuOpen() || SCR_EditorManagerEntity.IsOpenedInstance()) return;
   if (!target) target = actor;
   BCMM_MedicalMenu.Open(target);
  }
@@ -85,7 +127,7 @@ modded class ArmaReforgerScripted
  override void OnUpdate(BaseWorld world, float timeslice)
  {
   super.OnUpdate(world, timeslice);
-  if (!world.IsEditMode()) { BCMM_MedicalInput.Ensure(); BCMM_ProcedureHUD.Update(); }
+  if (!world.IsEditMode()) { BCMM_MedicalInput.Update(); BCMM_ProcedureHUD.Update(); }
  }
 }
 // A bounded local discovery query; every entry still obeys authoritative examination access.

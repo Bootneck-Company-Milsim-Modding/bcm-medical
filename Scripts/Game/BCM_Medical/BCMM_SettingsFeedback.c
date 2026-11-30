@@ -10,6 +10,7 @@ modded class SCR_PlayerController
  [RplRpc(RplChannel.Reliable, RplRcver.Owner)]
  protected void BCMM_ReceiveSettingsResult(string message)
  {
+  BCMM_ControlMenu.Notice(message);
   SCR_PopUpNotification notification = SCR_PopUpNotification.GetInstance();
   if (notification) notification.PopupMsg(message, duration: 6);
  }

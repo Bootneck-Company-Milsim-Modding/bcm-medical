@@ -1,6 +1,7 @@
 GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" {
  ID "4868E0360E9D4B5C"
  components {
+ SCR_AIVehicleUsageComponent "{6AB4B3F3FD21A091}" { m_eVehicleType 1 m_bCanBePiloted 0 }
  Persistence "{6606C872736C2C61}" { Enabled 0 }
  SCR_BaseCompartmentManagerComponent "{2CD4A765A7D52986}" { DoorInfoList { CompartmentDoorInfo { FakeDoor 1 EntryPositionInfo PointInfo {} ExitPositionInfo PointInfo {} } } CompartmentSlots { CargoCompartmentSlot BCMPatient { CompartmentAction CompartmentUserAction {} GetOutAction CompartmentUserAction {} JumpOutAction CompartmentUserAction {} SwitchSeatAction CompartmentUserAction {} PassengerPositionInfo EntitySlotInfo {} SeatType 1 ForcedFreeLook 1 DoorInfoList { 0 } CanOccupantEquipGadget 0 } } }
  SCR_BaseHUDComponent "{59BC55AE2A7F6FE0}" { Enabled 0 }

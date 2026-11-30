@@ -1,3 +1,34 @@
+// The lease outlives the component so native entity deletion cannot strand
+// a surviving casualty on the non-contact collision layer.
+class BCMM_StretcherCollisionLease
+{
+ protected static ref array<ref BCMM_StretcherCollisionLease> s_Leases={};
+ protected IEntity m_Station;
+ protected IEntity m_Patient;
+ protected ref BCMM_TransportCollision m_Collision=new BCMM_TransportCollision();
+ static BCMM_StretcherCollisionLease Begin(IEntity station,IEntity patient)
+ {
+  BCMM_StretcherCollisionLease lease=new BCMM_StretcherCollisionLease();
+  lease.m_Station=station;lease.m_Patient=patient;
+  lease.m_Collision.PreserveControllerCollision();s_Leases.Insert(lease);return lease;
+ }
+ void Apply(){if(m_Station && m_Patient)m_Collision.Apply(m_Patient,EPhysicsLayerPresets.FireGeo);}
+ void Release()
+ {
+  m_Collision.Restore(m_Patient);
+  m_Station=null;m_Patient=null;s_Leases.RemoveItem(this);
+ }
+ static void Update()
+ {
+  for(int i=s_Leases.Count()-1;i>=0;i--)
+  {
+   BCMM_StretcherCollisionLease lease=s_Leases[i];
+   ChimeraCharacter patient=ChimeraCharacter.Cast(lease.m_Patient);
+   if(!lease.m_Station || !patient || !patient.GetCharacterController().IsUnconscious() || patient.GetCharacterController().GetLifeState()==ECharacterLifeState.DEAD)
+    lease.Release();
+  }
+ }
+}
 // Original stationary casualty placement. The native character retains inventory,
 // damage, unconsciousness and movement replication; this component never heals it.
 [ComponentEditorProps(category: "GameScripted/BCM Medical")]
@@ -5,7 +36,12 @@ class BCMM_StretcherComponentClass : ScriptComponentClass {}
 class BCMM_StretcherComponent : ScriptComponent
 {
  protected static ref array<BCMM_StretcherComponent> s_Stretchers = {};
+ static const float PATIENT_HEIGHT = 0.257;
  [RplProp()] protected RplId m_Patient = RplId.Invalid();
+ protected ref BCMM_StretcherCollisionLease m_OccupantCollision;
+ protected IEntity m_CollisionPatient;
+ protected float m_PlacementSettleUntil;
+ protected float m_NextSupineRepair;
  protected int m_PatientPlacementToken;
  protected int m_LocalPatientPlacementToken;
  protected RplId m_ReleasedPatient = RplId.Invalid();
@@ -18,11 +54,16 @@ class BCMM_StretcherComponent : ScriptComponent
  override protected void OnPostInit(IEntity owner)
  {
   super.OnPostInit(owner); s_Stretchers.Insert(this);
-  if (Replication.IsServer()) GetGame().GetCallqueue().CallLater(RefreshOccupant, 250, true);
+  GetGame().GetCallqueue().CallLater(RefreshOccupant, 250, true);
  }
  override protected void OnDelete(IEntity owner)
  {
-  if (GetGame()) GetGame().GetCallqueue().Remove(RefreshOccupant);
+  if (GetGame())
+  {
+   GetGame().GetCallqueue().Remove(RefreshOccupant);
+   GetGame().GetCallqueue().Remove(ConfirmSupine);
+  }
+  RestoreOccupantCollision();
   s_Stretchers.RemoveItem(this);
   // A stationary patient remains a native world character if the stretcher is deleted.
   super.OnDelete(owner);
@@ -32,12 +73,43 @@ class BCMM_StretcherComponent : ScriptComponent
   if(m_Patient==m_ReleasedPatient) { return null; }
   return BCMM_BodyBagComponent.Resolve(m_Patient);
  }
+ protected void RestoreOccupantCollision()
+ {
+  if(m_OccupantCollision)m_OccupantCollision.Release();
+  m_OccupantCollision=null;
+  m_CollisionPatient=null;
+ }
+ protected void SyncOccupantCollision()
+ {
+  ChimeraCharacter patient=ChimeraCharacter.Cast(Patient());
+  if(patient && (!patient.GetCharacterController().IsUnconscious() || patient.GetCharacterController().GetLifeState()==ECharacterLifeState.DEAD)) patient=null;
+  if(m_CollisionPatient!=patient) RestoreOccupantCollision();
+  if(!patient)return;
+  m_CollisionPatient=patient;
+  // Keep projectile hit geometry, but remove physical contact with the cot,
+  // terrain, vehicles and other characters while the casualty is placed.
+  if(!m_OccupantCollision)m_OccupantCollision=BCMM_StretcherCollisionLease.Begin(GetOwner(),patient);
+  m_OccupantCollision.Apply();
+ }
  protected void RefreshOccupant()
  {
+  SyncOccupantCollision();
+  if(!Replication.IsServer())return;
   IEntity patient = Patient();
   ChimeraCharacter character = ChimeraCharacter.Cast(patient);
-  if (m_Patient != RplId.Invalid() && (!character || !character.GetCharacterController().IsUnconscious() || vector.Distance(patient.GetOrigin(), GetOwner().GetOrigin()) > 1.6))
-  { m_Patient = RplId.Invalid(); Replication.BumpMe(); }
+  if (m_Patient != RplId.Invalid() && (!character || character.GetCharacterController().GetLifeState()==ECharacterLifeState.DEAD || !character.GetCharacterController().IsUnconscious() || (GetGame().GetWorld().GetWorldTime() >= m_PlacementSettleUntil && vector.Distance(patient.GetOrigin(), GetOwner().GetOrigin()) > 1.6)))
+  { m_Patient = RplId.Invalid(); RestoreOccupantCollision(); Replication.BumpMe(); }
+  else if(character)
+  {
+   SCR_CharacterDamageManagerComponent medical=SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+   if(medical)medical.BCMM_GetPatient().InRecoveryPosition=false;
+   if(GetGame().GetWorld().GetWorldTime()<m_NextSupineRepair || BCMM_RecoveryPosition.OnBack(patient))return;
+   // A later unconscious animation transition can undo the initial placement
+   // pose. Reconfirm it on the owning client as well as the authority.
+   m_NextSupineRepair=GetGame().GetWorld().GetWorldTime()+5000;
+   vector placement[4];GetOwner().GetWorldTransform(placement);
+   CommitPatientPlacement(patient,placement[3]+placement[1]*PATIENT_HEIGHT,GetOwner().GetAngles());
+  }
  }
  static bool OnAnotherStretcher(IEntity patient)
  {
@@ -107,6 +179,8 @@ class BCMM_StretcherComponent : ScriptComponent
   }
   ChimeraCharacter patient=ChimeraCharacter.Cast(BCMM_BodyBagComponent.Resolve(id));
   if(!patient || !patient.GetCharacterController().IsUnconscious()) { return; }
+  if(unloading) RestoreOccupantCollision();
+  else SyncOccupantCollision();
   bool nativeOwner=patient.GetRplComponent().IsOwner();
   string fixture;
   if(System.GetCLIParam("bcmmStretcherSettingsMirror",fixture))
@@ -133,10 +207,24 @@ class BCMM_StretcherComponent : ScriptComponent
    physics.SetVelocity(vector.Zero);
    physics.SetAngularVelocity(vector.Zero);
   }
+  if (!unloading)
+  {
+   patient.GetCharacterController().RefreshRagdoll(0);
+   BCMM_RecoveryPosition.Apply(patient, 1, true);
+   GetGame().GetCallqueue().CallLater(ConfirmSupine,800,false,id,token,4);
+  }
   if(System.GetCLIParam("bcmmStretcherSettingsMirror",fixture))
   {
    PrintFormat("BCMM_PLACEMENT_APPLIED server=%1 token=%2 position=%3",Replication.IsServer(),token,patient.GetOrigin());
   }
+ }
+ protected void ConfirmSupine(RplId patientId,int token,int attempts)
+ {
+  if (token!=m_LocalPatientPlacementToken || patientId==m_ReleasedPatient) return;
+  ChimeraCharacter casualty=ChimeraCharacter.Cast(BCMM_BodyBagComponent.Resolve(patientId));
+  if (!casualty || !casualty.GetCharacterController().IsUnconscious() || vector.Distance(casualty.GetOrigin(),GetOwner().GetOrigin())>1.6) return;
+  if (!BCMM_RecoveryPosition.OnBack(casualty)) BCMM_RecoveryPosition.Apply(casualty,1);
+  if (attempts>1) GetGame().GetCallqueue().CallLater(ConfirmSupine,800,false,patientId,token,attempts-1);
  }
  void BCMM_UpdatePlacement()
  {
@@ -183,10 +271,15 @@ class BCMM_StretcherComponent : ScriptComponent
  {
   if (!Replication.IsServer() || !CanPlace(actor, patient)) return false;
   vector matrix[4]; GetOwner().GetWorldTransform(matrix);
-  vector position = matrix[3] + matrix[1] * 0.43;
+  vector position = matrix[3] + matrix[1] * PATIENT_HEIGHT;
   if (!ClearSpace(position, patient)) return false;
   m_Patient = BCMM_BodyBagComponent.Id(patient);
   if (m_Patient == RplId.Invalid()) return false;
+  SCR_CharacterDamageManagerComponent medical=SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+  if (medical) medical.BCMM_GetPatient().InRecoveryPosition=false;
+  // Native ragdoll replication can briefly report the pre-placement root.
+  m_PlacementSettleUntil = GetGame().GetWorld().GetWorldTime() + 1000;
+  m_NextSupineRepair = GetGame().GetWorld().GetWorldTime() + 5000;
   CommitPatientPlacement(patient,position,GetOwner().GetAngles());
   Replication.BumpMe(); return true;
  }
@@ -284,5 +377,140 @@ class BCMM_RemoveFromStretcherAction : BCMM_PlaceOnStretcherAction
  {
   SCR_PlayerController player = SCR_PlayerController.Cast(GetGame().GetPlayerController());
   if (player) player.BCMM_RequestStretcher(pOwnerEntity, null, true);
+ }
+}
+
+class BCMM_RecoveryPosition
+{
+ static float ChestUp(IEntity patient)
+ {
+  if (!patient) return -1;
+  Animation bones=patient.GetAnimation();
+  if (!bones) return -1;
+  vector left[4],right[4],hips[4],world[4];
+  if (!bones.GetBoneMatrix(bones.GetBoneIndex("LeftArm"),left) || !bones.GetBoneMatrix(bones.GetBoneIndex("RightArm"),right) || !bones.GetBoneMatrix(bones.GetBoneIndex("Hips"),hips)) return -1;
+  vector normal=BCMM_GripMath.Unit(BCMM_GripMath.Cross(right[3]-left[3],(right[3]+left[3])*0.5-hips[3]));
+  patient.GetWorldTransform(world);
+  vector facing=world[0]*normal[0]+world[1]*normal[1]+world[2]*normal[2];
+  return facing[1];
+ }
+ static bool OnBack(IEntity patient)
+ {
+  ChimeraCharacter casualty=ChimeraCharacter.Cast(patient);
+  return casualty && casualty.GetCharacterController().IsUnconscious() && ChestUp(patient)>0.9;
+ }
+ static void Apply(ChimeraCharacter patient, int pose, bool reset=false)
+ {
+  if (!patient || !patient.GetCharacterController().IsUnconscious()) return;
+  CharacterCommandHandlerComponent handler = patient.GetAnimationComponent().GetCommandHandler();
+  if (!handler) return;
+  CharacterCommandUnconscious command = handler.GetCommandModifier_Unconscious();
+  if (!command) return;
+  if (reset)
+  {
+   SCR_CharacterDamageManagerComponent medical=SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+   if(medical)medical.BCMM_QueuePositionCommand(pose);
+   return;
+  }
+  command.StartCommandUnconscious(pose);
+  CharacterAnimationComponent animation=patient.GetAnimationComponent();
+  animation.SetVariableInt(animation.BindVariableInt("UnconsciousPose"),pose);
+ }
+}
+modded class SCR_CharacterDamageManagerComponent
+{
+ protected int m_BCMMPoseCommandGeneration;
+ void BCMM_QueuePositionCommand(int pose)
+ {
+  ChimeraCharacter character=ChimeraCharacter.Cast(GetOwner());
+  if(!character)return;
+  CharacterCommandUnconscious command=character.GetAnimationComponent().GetCommandHandler().GetCommandModifier_Unconscious();
+  if(!command)return;
+  command.StartCommandUnconscious(-2);
+  int generation=++m_BCMMPoseCommandGeneration;
+  GetGame().GetCallqueue().CallLater(BCMM_CommitPositionCommand,100,false,generation,pose);
+ }
+ protected void BCMM_CommitPositionCommand(int generation,int pose)
+ {
+  if(generation!=m_BCMMPoseCommandGeneration)return;
+  ChimeraCharacter character=ChimeraCharacter.Cast(GetOwner());
+  if(!character || character.IsInVehicle() || BCMM_LivingTransport.ForParticipant(character))return;
+  BCMM_RecoveryPosition.Apply(character,pose,false);
+ }
+ void BCMM_PositionCasualty(int pose)
+ {
+  if (!Replication.IsServer()) return;
+  BCMM_GetPatient().InRecoveryPosition=pose!=1;
+  BCMM_ApplyPosition(pose);
+  Rpc(BCMM_ApplyPosition, pose);
+ }
+ [RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+ protected void BCMM_ApplyPosition(int pose)
+ {
+  int generation=++m_BCMMPositionGeneration;
+  BCMM_RecoveryPosition.Apply(ChimeraCharacter.Cast(GetOwner()),pose,true);
+  GetGame().GetCallqueue().CallLater(BCMM_VerifyPosition,750,false,generation,pose,4);
+ }
+ protected int m_BCMMPositionGeneration;
+ protected void BCMM_VerifyPosition(int generation,int pose,int remaining)
+ {
+  ChimeraCharacter patient=ChimeraCharacter.Cast(GetOwner());
+  if(generation!=m_BCMMPositionGeneration || !patient || !patient.GetCharacterController().IsUnconscious() || patient.IsInVehicle() || BCMM_LivingTransport.ForParticipant(patient)) return;
+  if(BCMM_StretcherComponent.OnAnotherStretcher(patient)) return;
+  float up=BCMM_RecoveryPosition.ChestUp(patient);
+  if ((pose==1 && up<=0.9) || (pose!=1 && up>0.8)) BCMM_RecoveryPosition.Apply(patient,pose,true);
+  if(remaining>1) GetGame().GetCallqueue().CallLater(BCMM_VerifyPosition,750,false,generation,pose,remaining-1);
+ }
+}
+modded class SCR_PlayerController
+{
+ void BCMM_RequestPosition(IEntity target, int pose) { if (target) Rpc(BCMM_PositionRequest, BCMM_BodyBagComponent.Id(target), pose); }
+ [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+ protected void BCMM_PositionRequest(RplId id, int pose)
+ {
+  if (pose != 1 && pose != 4 && pose != 5) return;
+  ChimeraCharacter patient = ChimeraCharacter.Cast(BCMM_BodyBagComponent.Resolve(id));
+  IEntity actor = GetControlledEntity();
+  if (!patient || !patient.GetCharacterController().IsUnconscious() || !BCMM_TreatmentAccess.CanReach(actor, patient)) return;
+  if (BCMM_SplintTreatment.IsBusy(actor, patient) || BCMM_StretcherComponent.OnAnotherStretcher(patient)) return;
+  SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+  if (medical) medical.BCMM_PositionCasualty(pose);
+ }
+}
+
+class BCMM_DeployStretcherAction : ScriptedUserAction
+{
+ protected bool m_Deployed;
+ override bool CanBePerformedScript(IEntity user)
+ {
+  ChimeraCharacter medic = ChimeraCharacter.Cast(user);
+  if (!medic || !medic.GetCharacterController()) return false;
+  if (!BCMM_MedicRole.Allows(medic, "medicOnlySurgery")) { SetCannotPerformReason("This action requires a medic."); return false; }
+  InventoryItemComponent kit = InventoryItemComponent.Cast(GetOwner().FindComponent(InventoryItemComponent));
+  if (m_Deployed || !kit) return false;
+  if (kit.GetParentSlot() || GetOwner().GetParent()) { SetCannotPerformReason("Drop the portable stretcher on the ground first."); return false; }
+  if (medic.IsInVehicle()) { SetCannotPerformReason("Exit the vehicle to deploy the stretcher."); return false; }
+  return !medic.GetCharacterController().IsUnconscious() && medic.GetCharacterController().GetLifeState() == ECharacterLifeState.ALIVE && vector.Distance(user.GetOrigin(), GetOwner().GetOrigin()) <= 2;
+ }
+ override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+ {
+  IEntity owner = pOwnerEntity; IEntity user = pUserEntity;
+  if (!Replication.IsServer() || owner != GetOwner() || !CanBePerformedScript(user)) return;
+  EntitySpawnParams placement = new EntitySpawnParams();
+  placement.TransformMode = ETransformMode.WORLD;
+  Math3D.AnglesToMatrix(Vector(user.GetYawPitchRoll()[0], 0, 0), placement.Transform);
+  TraceParam ground = new TraceParam();
+  ground.Start = owner.GetOrigin() + "0 0.5 0"; ground.End = ground.Start - "0 1.5 0";
+  ground.Flags = TraceFlags.WORLD | TraceFlags.ENTS; ground.LayerMask = EPhysicsLayerPresets.Projectile;
+  array<IEntity> ignored = {owner, user}; ground.ExcludeArray = ignored;
+  float hit = owner.GetWorld().TraceMove(ground);
+  if (hit >= 1 || ground.TraceNorm[1] < 0.8) return;
+  vector normal = ground.TraceNorm.Normalized();
+  placement.Transform[0] = BCMM_GripMath.Cross(normal, placement.Transform[2]).Normalized();
+  placement.Transform[1] = normal;
+  placement.Transform[2] = BCMM_GripMath.Cross(placement.Transform[0], normal);
+  placement.Transform[3] = vector.Lerp(ground.Start, ground.End, hit);
+  IEntity stretcher = GetGame().SpawnEntityPrefab(Resource.Load("{6AB4B3F3FD216011}Prefabs/Items/BCMM_FieldSurgeryStation.et"), owner.GetWorld(), placement);
+  if (stretcher) { m_Deployed = true; RplComponent.DeleteRplEntity(owner, false); }
  }
 }

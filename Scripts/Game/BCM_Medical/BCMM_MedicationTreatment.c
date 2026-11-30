@@ -10,14 +10,14 @@ class BCMM_MedicationTreatment : BCMM_SplintTreatment
  protected int m_Kind;
  static IEntity FindMedication(IEntity actor, int kind)
  {
-  if (!actor || kind < 0 || kind > BCMM_MedicationKind.FENTANYL) return null;
+  if (!actor || kind < 0 || kind > BCMM_MedicationKind.SEDATIVE) return null;
   InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(actor.FindComponent(InventoryStorageManagerComponent));
   if (!inventory) return null;
   array<IEntity> items = {};
   inventory.GetItems(items, EStoragePurpose.PURPOSE_ANY);
   foreach (IEntity item : items)
   {
-   if (!item) continue;
+   if (!item || BCMM_SplintTreatment.IsReservedSupply(item)) continue;
    BCMM_MedicationItemComponent marker = BCMM_MedicationItemComponent.Cast(item.FindComponent(BCMM_MedicationItemComponent));
    if (marker && marker.Kind == kind) return item;
   }
@@ -25,7 +25,7 @@ class BCMM_MedicationTreatment : BCMM_SplintTreatment
  }
  static bool MedicationEligible(IEntity target, int kind)
  {
-  if (!target || kind < 0 || kind > BCMM_MedicationKind.FENTANYL) return false;
+  if (!target || kind < 0 || kind > BCMM_MedicationKind.SEDATIVE) return false;
   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(target.FindComponent(SCR_CharacterDamageManagerComponent));
   if (!medical || medical.IsDestroyed() || medical.BCMM_GetPatient().Terminal) return false;
   BCMM_Settings settings = new BCMM_Settings();
@@ -42,7 +42,7 @@ class BCMM_MedicationTreatment : BCMM_SplintTreatment
   if (!BCMM_MedicRole.Allows(actor, "medicOnlyMedication")) return false;
   if (kind == BCMM_MedicationKind.TXA && !BCMM_MedicRole.Allows(actor, "txaMedicOnly")) return false;
   if(kind==BCMM_MedicationKind.FENTANYL && !BCMM_MedicRole.Allows(actor,"fentanylMedicOnly")) { return false; }
-  IEntity kit = FindMedication(actor, kind);
+  IEntity kit = FindMedication(SCR_PlayerController.BCMM_KitOwner(player,actor,target), kind);
   if (!kit) return false;
   BCMM_MedicationTreatment operation = new BCMM_MedicationTreatment();
   operation.m_Kind = kind;
@@ -52,6 +52,7 @@ class BCMM_MedicationTreatment : BCMM_SplintTreatment
   return StartOperation(operation, actor, target, kit, BCMM_TreatmentAccess.Setting(duration), player);
  }
  protected override int ProcedureRegion() { return -1; }
+ protected override bool RequiresNativeAnimation() { return m_Kind != BCMM_MedicationKind.PARACETAMOL; }
  protected override string ProcedureName() { return BCMM_Pharmacology.Name(m_Kind) + " administration"; }
  protected override bool StillEligible() { return (m_Kind!=BCMM_MedicationKind.FENTANYL || BCMM_MedicRole.Allows(m_Actor,"fentanylMedicOnly")) && BCMM_MedicRole.Allows(m_Actor, "medicOnlyMedication") && (m_Kind != BCMM_MedicationKind.TXA || BCMM_MedicRole.Allows(m_Actor, "txaMedicOnly")) && MedicationEligible(m_Target, m_Kind); }
  protected override void ApplyProcedure()
@@ -75,7 +76,7 @@ class BCMM_MedicationTreatment : BCMM_SplintTreatment
   {
    if (!item) continue;
    BCMM_MedicationItemComponent marker = BCMM_MedicationItemComponent.Cast(item.FindComponent(BCMM_MedicationItemComponent));
-   if (marker && marker.Kind >= 0 && marker.Kind <= BCMM_MedicationKind.FENTANYL) counts[4 + marker.Kind] = counts[4 + marker.Kind] + 1;
+   if (marker && marker.Kind >= 0 && marker.Kind <= BCMM_MedicationKind.SEDATIVE) counts[4 + marker.Kind] = counts[4 + marker.Kind] + 1;
   }
  }
 }

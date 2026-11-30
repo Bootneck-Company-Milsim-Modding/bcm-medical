@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{8B4044C629144A07}Assets/Medical/Paracetamol/BCMM_Paracetamol.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{A4D44A47D31C4A21}" {
+     SourceMaterial "BCMM_Paracetamol_M0"
+     AssignedMaterial "{0B105F19504C4940}Assets/Medical/Paracetamol/Data/BCMM_Paracetamol_M0.emat"
+    }
+    MaterialAssignClass "{86B0A8B8A218428A}" {
+     SourceMaterial "BCMM_Paracetamol_M1"
+     AssignedMaterial "{AA4B861698624C60}Assets/Medical/Paracetamol/Data/BCMM_Paracetamol_M1.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_Paracetamol {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_Paracetamol {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 0.1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

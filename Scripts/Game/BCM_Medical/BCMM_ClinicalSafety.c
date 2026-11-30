@@ -3,7 +3,7 @@ class BCMM_ClinicalSafety
 {
  static string MedicationDenial(BCMM_Patient patient,int kind,notnull BCMM_Settings settings)
  {
-  if(!patient || patient.Terminal || kind<0 || kind>BCMM_MedicationKind.FENTANYL) { return "Patient or medication unavailable."; }
+  if(!patient || patient.Terminal || kind<0 || kind>BCMM_MedicationKind.SEDATIVE) { return "Patient or medication unavailable."; }
   if(!(patient.HeartRate>=0 && patient.HeartRate<=1000 && patient.SystolicPressure>=0 && patient.SystolicPressure<=1000 && patient.RespiratoryRate>=0 && patient.RespiratoryRate<=200 && patient.OxygenSaturation>=0 && patient.OxygenSaturation<=1)) { return "Medication withheld: invalid vital state."; }
   if(settings.Get("medicationVitalChecksEnabled")>0.5)
   {
@@ -15,7 +15,7 @@ class BCMM_ClinicalSafety
     if(patient.RespiratoryRate<settings.Get("morphineMinimumRespiratoryRate")) { return "Morphine withheld: breathing too slow."; }
     if(patient.OxygenSaturation<settings.Get("morphineMinimumOxygenFraction")) { return "Morphine withheld: oxygen saturation too low."; }
    }
-   if(kind==BCMM_MedicationKind.EPINEPHRINE && patient.HasSpontaneousCirculation)
+   if(kind==BCMM_MedicationKind.EPINEPHRINE && patient.HasSpontaneousCirculation && !patient.Medication.IsSedated())
    {
     if(settings.Get("epinephrineWithPulseEnabled")<0.5) { return "Epinephrine is restricted to cardiac arrest by GM settings."; }
     if(patient.HeartRate>=settings.Get("epinephrineMaximumHeartRate")) { return "Epinephrine withheld: pulse too high."; }

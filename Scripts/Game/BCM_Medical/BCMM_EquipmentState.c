@@ -1,6 +1,6 @@
 // Original BCM equipment state. These are gameplay rules and abstract reserve units.
-enum BCMM_EquipmentKind { CHEST_SEAL, NCD, AIRWAY, SUCTION, BVM, AED, PADS, CHEST_DRAIN, IV_ACCESS, FLUID, MONITOR, PULSE_OXIMETER, SALINE, PLASMA, OXYGEN }
-enum BCMM_EquipmentProcedure { SEAL_LEFT, SEAL_RIGHT, NCD_LEFT, NCD_RIGHT, INSERT_AIRWAY, SUCTION, VENTILATE, APPLY_PADS, ANALYSE, SHOCK, DRAIN_LEFT, DRAIN_RIGHT, INSERT_IV, INFUSE, MONITOR, PULSE_OXIMETER, INFUSE_SALINE, INFUSE_PLASMA, CONNECT_OXYGEN, DISCONNECT_OXYGEN, CONNECT_WHOLE_BLOOD_LINE, CONNECT_SALINE_LINE, CONNECT_PLASMA_LINE, DISCONNECT_FLUID_LINE }
+enum BCMM_EquipmentKind { CHEST_SEAL, NCD, AIRWAY, SUCTION, BVM, AED, PADS, CHEST_DRAIN, IV_ACCESS, FLUID, MONITOR, PULSE_OXIMETER, SALINE, PLASMA, OXYGEN, FAST_IO }
+enum BCMM_EquipmentProcedure { SEAL_LEFT, SEAL_RIGHT, NCD_LEFT, NCD_RIGHT, INSERT_AIRWAY, SUCTION, VENTILATE, APPLY_PADS, ANALYSE, SHOCK, DRAIN_LEFT, DRAIN_RIGHT, INSERT_IV, INFUSE, MONITOR, PULSE_OXIMETER, INFUSE_SALINE, INFUSE_PLASMA, CONNECT_OXYGEN, DISCONNECT_OXYGEN, CONNECT_WHOLE_BLOOD_LINE, CONNECT_SALINE_LINE, CONNECT_PLASMA_LINE, DISCONNECT_FLUID_LINE, INSERT_IO }
 class BCMM_EquipmentState
 {
  bool OxygenActive;
@@ -21,6 +21,10 @@ class BCMM_EquipmentState
   AnalysisDevice = device;
   AnalysisAge = 0;
   LastAnalysisAdvised = patient.IsShockAdvised();
+ }
+ static bool CanDeliverVascularFluid(BCMM_Patient patient, int accessRegion)
+ {
+  return patient && !patient.Terminal && (accessRegion == BCMM_BodyRegion.CHEST || patient.HasSpontaneousCirculation || patient.HasCompressions());
  }
  bool MayShock(BCMM_Patient patient, int device, notnull BCMM_Settings settings)
  {

@@ -1,0 +1,46 @@
+MetaFileClass {
+ Name "{9B91AE7AFAFAF495}Assets/Medical/HyFin/HyFin_Vented_Applied.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{6AED03CAF6CFF592}" {
+     SourceMaterial "HyFin_Clear_Adhesive_Film"
+     AssignedMaterial "{05A554E24D215254}Assets/Medical/HyFin/Data/HyFin_Clear_Adhesive_Film.emat"
+    }
+    MaterialAssignClass "{6AED03CAF6CFF5E5}" {
+     SourceMaterial "HyFin_Surface"
+     AssignedMaterial "{FF0FCDB63AF8A8BC}Assets/Medical/HyFin/Data/HyFin_Surface.emat"
+    }
+   }
+   MeshParams {
+    MeshParam HyFin_Vented_Applied {
+    }
+   }
+   Common TXOCommonClass "{6AED02A0FEC34B6F}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.16 LTS"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{6AED02A0FEC34B81}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6AED02A0FEC34BFD}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6AED02A0FEC34BC7}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+   Common TXOCommonClass "{6AED02A0FEC34BD2}" : "{F62AA8E7B8EA9D26}Configs/System/ResourceTypes/PS5/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{6AED02A0FEC34A3C}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+ }
+}

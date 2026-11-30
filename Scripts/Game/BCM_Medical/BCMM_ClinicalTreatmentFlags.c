@@ -9,7 +9,7 @@ class BCMM_ClinicalTreatmentFlags
   BCMM_Patient patient = medical.BCMM_GetPatient();
   if (patient.Terminal) return 0;
   int flags;
-  if (medical.GetGroupDamageOverTime(BCMM_ClinicalChecks.NativeGroup(region), EDamageType.BLEEDING) > 0) flags |= 1;
+  if (BCMM_Bandaging.HasOpenWound(medical,region)) flags |= 1;
   BCMM_ProcedureCapabilities capability = new BCMM_ProcedureCapabilities();
   capability.QualifiedSurgeon = true;
   capability.SurgeryKit = true;
@@ -24,6 +24,7 @@ class BCMM_ClinicalTreatmentFlags
    if (!wound.RetainedProjectile && wound.FlowMlPerSecond() <= 0) flags |= 8;
   }
   BCMM_Fracture leg;
+  if ((region==BCMM_BodyRegion.LEFT_ARM || region==BCMM_BodyRegion.RIGHT_ARM) && medical.BCMM_NativeArmFractured(region==BCMM_BodyRegion.LEFT_ARM) && capability.AtMedicalFacility) flags |= 16;
   if (region == BCMM_BodyRegion.LEFT_LEG) leg = patient.LeftLeg;
   if (region == BCMM_BodyRegion.RIGHT_LEG) leg = patient.RightLeg;
   if (leg && leg.Broken)

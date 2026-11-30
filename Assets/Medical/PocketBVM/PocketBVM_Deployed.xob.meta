@@ -1,0 +1,36 @@
+MetaFileClass {
+ Name "{C93FDF4A54EC4F00}Assets/Medical/PocketBVM/PocketBVM_Deployed.xob"
+ Configurations {
+  FBXResourceClass PC {
+   ExportSkinning 1
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{6AED0475F6C11F95}" {
+     SourceMaterial "BVM_Surface"
+     AssignedMaterial "{D4CE98EB20C4225B}Assets/Medical/PocketBVM/Data/BVM_Surface.emat"
+    }
+    MaterialAssignClass "{6AED0475F6C11FE8}" {
+     SourceMaterial "BVM_Clear_Plastic"
+     AssignedMaterial "{9E15A9F18723A20A}Assets/Medical/PocketBVM/Data/BVM_Clear_Plastic.emat"
+    }
+   }
+   MeshParams {
+    MeshParam PocketBVM_Deployed {
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.16 LTS"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+ }
+}

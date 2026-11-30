@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{A1C4A7A298BC4276}Assets/Medical/FoldedBodyBag/BCMM_FoldedBodyBag.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{BD3C1D5A1D3941AF}" {
+     SourceMaterial "BCMM_FoldedBlackFabric"
+     AssignedMaterial "{0F9A676A99D143E5}Assets/Medical/FoldedBodyBag/Data/BCMM_FoldedBlackFabric.emat"
+    }
+    MaterialAssignClass "{26128EA41B7F453B}" {
+     SourceMaterial "BCMM_BagWebbing"
+     AssignedMaterial "{13E2C7EDDA9A4C67}Assets/Medical/FoldedBodyBag/Data/BCMM_BagWebbing.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_FoldedBodyBag {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_FoldedBodyBag {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

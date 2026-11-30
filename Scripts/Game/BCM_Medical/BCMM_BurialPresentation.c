@@ -3,6 +3,10 @@
 modded class SCR_PlayerController
 {
  protected int m_BCMMBurialAnimationToken;
+ protected float m_BCMMBurialStart;
+ protected int m_BCMMBurialDuration;
+ bool BCMM_Burying() { return m_BCMMBurialAnimationToken > 0; }
+ float BCMM_BurialProgress() { return Math.Clamp((GetGame().GetWorld().GetWorldTime() - m_BCMMBurialStart) / Math.Max(1, m_BCMMBurialDuration), 0, 1); }
  protected SCR_ChimeraCharacter m_BCMMBurialAnimationActor;
 
  void BCMM_SetBurialAnimation(int token, bool active, int durationMilliseconds = 0)
@@ -40,6 +44,8 @@ modded class SCR_PlayerController
   parameters.SetKeepInHandAfterSuccess(true);
   parameters.SetCommandID(animation.BindCommand("CMD_Item_Action"));
   parameters.SetCommandIntArg(1); // Native entrenching gadget's digging action.
+  m_BCMMBurialStart = GetGame().GetWorld().GetWorldTime();
+  m_BCMMBurialDuration = durationMilliseconds;
   m_BCMMBurialAnimationToken = token;
   m_BCMMBurialAnimationActor = actor;
   controller.m_OnItemUseEndedInvoker.Insert(BCMM_BurialAnimationEnded);

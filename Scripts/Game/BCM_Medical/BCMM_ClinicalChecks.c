@@ -55,6 +55,8 @@ class BCMM_ClinicalChecks
     else if (wound.FlowMlPerSecond() > 0) active++;
    }
    string result = string.Format("Bleeding points: %1\n%2 dressed / %3 closed", active, dressed, closed);
+   if (check == BCMM_ClinicalCheck.BLEEDING) return RegionName(region) + "\n" + result;
+   if (patient.ArmFractureMask & (1 << region)) result += "\nSigns of arm fracture";
    if (region == BCMM_BodyRegion.LEFT_LEG && patient.LeftLeg.Broken)
    {
     if (patient.LeftLeg.Splinted) result += "\nFracture supported by splint";
@@ -92,9 +94,9 @@ class BCMM_ClinicalChecks
   }
   if (check == BCMM_ClinicalCheck.BLOOD_LOSS)
   {
-   string estimate=string.Format("Game reserve estimate: %1 percent\nOxygen-carrying reserve: %2 percent baseline",Math.Round(patient.Fluids.LastVolume*100),Math.Round(patient.Fluids.RedCellReserve*100));
+   string estimate=string.Format("Estimated blood volume: %1 percent of normal\nRed-cell reserve: %2 percent of normal",Math.Round(patient.Fluids.LastVolume*100),Math.Round(patient.Fluids.RedCellReserve*100));
    BCMM_Settings burdenSettings=new BCMM_Settings();SCR_BaseGameMode burdenMode=SCR_BaseGameMode.Cast(GetGame().GetGameMode());if(burdenMode){burdenMode.BCMM_CopySettings(burdenSettings);}
-   if(patient.BCMM_FluidBurdenSeverity(burdenSettings)>0){estimate+="\nElevated redistributed-fluid game burden; reassess breathing and additional water loading.";}
+   if(patient.BCMM_FluidBurdenSeverity(burdenSettings)>0){estimate+="\nExcess fluid buildup; reassess breathing and additional water loading.";}
    if(patient.OxygenDeliveryFraction<BCMM_TreatmentAccess.Setting("recoveryOxygenDeliveryFraction")) { return estimate+"\nPoor tissue oxygen delivery; normal SpO2 does not rule out blood loss."; }
    if (patient.PerfusionFraction < 0.5 || patient.SystolicPressure<90) return estimate+"\nSigns of poor perfusion / blood loss";
    return estimate+"\nNo marked perfusion deficit detected by this check";
@@ -147,7 +149,7 @@ class BCMM_ClinicalCheckSession
   session.View = view;
   if (check == BCMM_ClinicalCheck.SUPPLIES) { session.Reply(true, ""); return; }
   foreach (BCMM_ClinicalCheckSession pending : s_Active) if (pending.Player == player) { session.Reply(false, "Finish the current check first."); return; }
-  float duration = BCMM_MedicRole.Duration(session.Actor, BCMM_TreatmentAccess.Setting("examinationDurationSeconds"));
+  float duration = BCMM_MedicRole.Duration(session.Actor, BCMM_TreatmentAccess.Setting("examinationDurationSeconds"), session.Patient);
   session.Deadline = GetGame().GetWorld().GetWorldTime() * 0.001 + duration;
   player.BCMM_SendCheckProgress(BCMM_BodyBagComponent.Id(target), view, region, check, duration);
   s_Active.Insert(session);
@@ -176,12 +178,20 @@ class BCMM_ClinicalCheckSession
  {
   if (!Player) return;
   int bandages, splints, surgery, sutures;
-  BCMM_ClinicalChecks.Supplies(Actor, bandages, splints, surgery, sutures);
+  BCMM_ClinicalChecks.Supplies(SCR_PlayerController.BCMM_KitOwner(Player,Actor,Patient), bandages, splints, surgery, sutures);
   array<int> counts = {bandages, splints, surgery, sutures};
-  BCMM_MedicationTreatment.AppendSupplies(Actor, counts);
-  BCMM_EquipmentTreatment.AppendSupplies(Actor, counts);
+  BCMM_MedicationTreatment.AppendSupplies(SCR_PlayerController.BCMM_KitOwner(Player,Actor,Patient), counts);
+  BCMM_EquipmentTreatment.AppendSupplies(SCR_PlayerController.BCMM_KitOwner(Player,Actor,Patient), counts);
   if (completed && (Check == BCMM_ClinicalCheck.BLEEDING || Check == BCMM_ClinicalCheck.INJURY)) counts.Insert(BCMM_ClinicalTreatmentFlags.ForPatient(Actor, Patient, Region));
-  if (completed && Check != BCMM_ClinicalCheck.SUPPLIES) Player.BCMM_RememberCheck(Actor, Patient, Region, Check, result);
+  if (completed && Check != BCMM_ClinicalCheck.SUPPLIES)
+  {
+   SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(Patient.FindComponent(SCR_CharacterDamageManagerComponent));
+   array<string> names={"Supplies","Bleeding","Airway","Breathing","Pulse","Blood loss","Pain","Medication","Monitor","Injury"};
+   string title;
+   if (names.IsIndexValid(Check)) title=names[Check]+" check";
+   medical.BCMM_RecordExam(Region, result, Player, title);
+   Player.BCMM_RememberCheck(Actor, Patient, Region, Check, result);
+  }
   Player.BCMM_SendClinicalCheck(BCMM_BodyBagComponent.Id(Patient), View, Region, Check, completed, result, counts);
  }
 }
@@ -196,6 +206,9 @@ class BCMM_ClinicalKnowledge
  int Check;
  string Signature;
  string Finding;
+ float CompletedAt;
+ bool GuideCirculation;
+ bool GuideBreathingAdequate;
  bool Matches(IEntity actor, IEntity patient, BCMM_Patient life)
  {
   return Actor == actor && Patient == patient && Life == life && life && !life.Terminal && Signature == State(life, Region, Check);
@@ -224,6 +237,27 @@ class BCMM_ClinicalKnowledge
 }
 modded class SCR_PlayerController
 {
+ protected IEntity m_BCMMKitPatient;
+ protected IEntity m_BCMMKitActor;
+ void BCMM_SelectKit(IEntity patient,bool selected,int view)
+ {
+  Rpc(BCMM_SetKit,BCMM_BodyBagComponent.Id(patient),selected,view);
+ }
+ [RplRpc(RplChannel.Reliable,RplRcver.Server)]
+ protected void BCMM_SetKit(RplId target,bool selected,int view)
+ {
+  IEntity patient=BCMM_BodyBagComponent.Resolve(target);
+  m_BCMMKitPatient=null;
+  m_BCMMKitActor=GetControlledEntity();
+  if (!patient || !BCMM_TreatmentAccess.CanExamine(m_BCMMKitActor,patient)) return;
+  if (selected) m_BCMMKitPatient=patient;
+  BCMM_ClinicalCheckSession.Begin(this,patient,0,BCMM_ClinicalCheck.SUPPLIES,view);
+ }
+ static IEntity BCMM_KitOwner(SCR_PlayerController player,IEntity actor,IEntity patient)
+ {
+  if (player && patient && player.m_BCMMKitActor==actor && player.m_BCMMKitPatient==patient) return patient;
+  return actor;
+ }
  protected ref array<ref BCMM_ClinicalKnowledge> m_BCMMKnowledge = {};
  void BCMM_RememberCheck(IEntity actor, IEntity patient, int region, int check, string finding)
  {
@@ -241,7 +275,35 @@ modded class SCR_PlayerController
   known.Actor = actor; known.Patient = patient; known.Life = medical.BCMM_GetPatient();
   known.Region = region; known.Check = check; known.Finding = finding;
   known.Signature = BCMM_ClinicalKnowledge.State(known.Life, region, check);
+  known.CompletedAt=GetGame().GetWorld().GetWorldTime();
+  known.GuideCirculation=known.Life.HasSpontaneousCirculation;
+  known.GuideBreathingAdequate=known.Life.RespiratoryRate>=6;
   m_BCMMKnowledge.Insert(known);
+ }
+ void BCMM_RequestRecord(RplId target, int view, int page)
+ {
+  Rpc(BCMM_ReadRecord, target, view, page);
+ }
+ [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+ protected void BCMM_ReadRecord(RplId target, int view, int page)
+ {
+  IEntity patient = BCMM_BodyBagComponent.Resolve(target);
+  if (!BCMM_TreatmentAccess.CanExamine(GetControlledEntity(), patient)) return;
+  SCR_CharacterDamageManagerComponent medical = SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
+  if (!medical) return;
+  int pages = Math.Max(1, Math.Ceil(medical.BCMM_ExamHistory.Count() / 3.0));
+  page = Math.Clamp(page, 0, pages - 1);
+  int last = medical.BCMM_ExamHistory.Count() - 1 - page * 3;
+  string report = string.Format("MEDICAL RECORD    %1 / %2\nIn-game time\n", page + 1, pages);
+  if (last < 0) report += "\nNo examinations recorded.";
+  for (int i = last; i >= 0 && i > last - 3; i--) report += "\n" + medical.BCMM_ExamHistory[i] + "\n";
+  if (GetGame().GetPlayerController() == this) BCMM_ReceiveRecord(target, view, page, report);
+  else Rpc(BCMM_ReceiveRecord, target, view, page, report);
+ }
+ [RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+ protected void BCMM_ReceiveRecord(RplId target, int view, int page, string report)
+ {
+  if (BCMM_MedicalMenu.Current()) BCMM_MedicalMenu.Current().ShowRecord(target, view, page, report);
  }
  void BCMM_RequestKnownChecks(IEntity patient, int view)
  {
@@ -263,10 +325,10 @@ modded class SCR_PlayerController
    if (!known.Matches(actor, patient, medical.BCMM_GetPatient()))
    { m_BCMMKnowledge.Remove(i); continue; }
    int bandages, splints, surgery, sutures;
-   BCMM_ClinicalChecks.Supplies(actor, bandages, splints, surgery, sutures);
+   BCMM_ClinicalChecks.Supplies(SCR_PlayerController.BCMM_KitOwner(this,actor,patient), bandages, splints, surgery, sutures);
    array<int> counts = {bandages, splints, surgery, sutures};
-   BCMM_MedicationTreatment.AppendSupplies(actor, counts);
-   BCMM_EquipmentTreatment.AppendSupplies(actor, counts);
+   BCMM_MedicationTreatment.AppendSupplies(SCR_PlayerController.BCMM_KitOwner(this,actor,patient), counts);
+   BCMM_EquipmentTreatment.AppendSupplies(SCR_PlayerController.BCMM_KitOwner(this,actor,patient), counts);
    if (known.Check == BCMM_ClinicalCheck.BLEEDING || known.Check == BCMM_ClinicalCheck.INJURY)
    {
     counts.Insert(BCMM_ClinicalTreatmentFlags.ForPatient(actor, patient, known.Region));
@@ -304,5 +366,26 @@ modded class SCR_PlayerController
  protected void BCMM_ReceiveClinicalCheck(RplId target, int view, int region, int check, bool completed, string result, array<int> counts)
  {
   BCMM_MedicalMenu.ReceiveClinicalCheck(target, view, region, check, completed, result, counts);
+ }
+}
+
+modded class SCR_CharacterDamageManagerComponent
+{
+ ref array<string> BCMM_ExamHistory = {};
+ void BCMM_RecordExam(int region, string finding, SCR_PlayerController examiner = null, string title = "")
+ {
+  ChimeraWorld world = GetGame().GetWorld();
+  TimeAndWeatherManagerEntity clock;
+  if (world) clock = world.GetTimeAndWeatherManager();
+  int hour, minute, second;
+  string timestamp = "Time unavailable";
+  if (clock)
+  {
+   clock.GetHoursMinutesSeconds(hour, minute, second);
+   timestamp = hour.ToString(2) + ":" + minute.ToString(2) + ":" + second.ToString(2);
+  }
+  if (examiner) title += " / " + GetGame().GetPlayerManager().GetPlayerName(examiner.GetPlayerId());
+  if (!title.IsEmpty()) finding = title + "\n" + finding;
+  BCMM_ExamHistory.Insert(string.Format("%1   |   %2\n%3", timestamp, BCMM_ClinicalChecks.RegionName(region), finding));
  }
 }

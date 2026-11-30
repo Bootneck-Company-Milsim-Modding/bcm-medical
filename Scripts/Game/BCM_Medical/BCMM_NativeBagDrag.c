@@ -21,6 +21,8 @@ class BCMM_NativeBagDrag
  protected int m_PlayerId;
  protected int m_Token;
  protected bool m_Rope;
+ static const vector ROPE_ANCHOR = "-0.49 0.15 0.95";
+ protected float m_LastTick;
  protected float m_AirborneSince;
  protected float m_OverSpeedSince;
  protected string m_StopReason;
@@ -66,7 +68,6 @@ class BCMM_NativeBagDrag
  {
   if (!Replication.IsServer() || !bag || !ActorValid(actor) || FindBag(bag)) return false;
   if(BCMM_LivingTransport.ForParticipant(actor))return false;
-  if(BCMM_BagSearchSessions.IsSearched(bag))return false;
   foreach (BCMM_NativeBagDrag other : s_Active) if (other.m_Actor == actor) return false;
   BCMM_BodyBagComponent state = BCMM_BodyBagComponent.Cast(bag.FindComponent(BCMM_BodyBagComponent));
   InventoryItemComponent item = InventoryItemComponent.Cast(bag.FindComponent(InventoryItemComponent));
@@ -88,6 +89,11 @@ class BCMM_NativeBagDrag
   s_Active.Insert(session);
   return true;
  }
+ static void ReleaseActor(IEntity actor)
+ {
+  if (!Replication.IsServer()) return;
+  for (int i=s_Active.Count()-1;i>=0;i--) if (s_Active[i].m_Actor==actor) s_Active[i].End();
+ }
  static bool Release(IEntity actor, IEntity bag)
  {
   if (!Replication.IsServer()) return false;
@@ -104,9 +110,34 @@ class BCMM_NativeBagDrag
   if (m_Bag)
   {
    InventoryItemComponent item = InventoryItemComponent.Cast(m_Bag.FindComponent(InventoryItemComponent));
-   if (item && !item.GetParentSlot() && m_Bag.GetPhysics()) m_Bag.GetPhysics().SetVelocity(vector.Zero);
+   if (item && !item.GetParentSlot() && m_State.State() == BCMM_BagCargoState.WORLD && m_Bag.GetPhysics()) SettleReleasedBag();
   }
   s_Active.RemoveItem(this);
+ }
+ protected void SettleReleasedBag()
+ {
+  Physics physics=m_Bag.GetPhysics();
+  physics.SetVelocity(vector.Zero);
+  physics.SetAngularVelocity(vector.Zero);
+  TraceParam floor=new TraceParam();
+  floor.Start=m_Bag.GetOrigin()+"0 1 0";floor.End=floor.Start-"0 4 0";
+  floor.Flags=TraceFlags.WORLD|TraceFlags.ENTS;floor.LayerMask=EPhysicsLayerPresets.Projectile;
+  array<IEntity> exclusions={};
+  ExcludeHierarchy(m_Bag,exclusions);ExcludeHierarchy(m_Actor,exclusions);
+  floor.ExcludeArray=exclusions;
+  float hit=m_Bag.GetWorld().TraceMove(floor);
+  if(hit>=1 || floor.TraceNorm[1]<=0.3)return;
+  vector frame[4];m_Bag.GetWorldTransform(frame);
+  vector normal=floor.TraceNorm.Normalized();
+  vector forward=frame[2]-normal*vector.Dot(frame[2],normal);
+  if(forward.LengthSq()<0.01)return;
+  forward.Normalize();
+  vector right=BCMM_GripMath.Cross(normal,forward).Normalized();
+  vector minimum,maximum;m_Bag.GetBounds(minimum,maximum);
+  frame[0]=right;frame[1]=normal;frame[2]=BCMM_GripMath.Cross(right,normal);
+  frame[3]=vector.Lerp(floor.Start,floor.End,hit)+normal*(0.02-minimum[1]);
+  m_Bag.SetWorldTransform(frame);
+  physics.SetActive(ActiveState.INACTIVE);
  }
  protected bool Tick()
  {
@@ -120,6 +151,7 @@ class BCMM_NativeBagDrag
   if (mode) mode.BCMM_CopySettings(m_Settings);
   CharacterControllerComponent controller = ChimeraCharacter.Cast(m_Actor).GetCharacterController();
   float now = GetGame().GetWorld().GetWorldTime() * 0.001;
+  float elapsed = Math.Clamp(now-m_LastTick,0.001,0.1);m_LastTick=now;
   if (controller.IsFalling())
   {
    if (m_AirborneSince <= 0) m_AirborneSince = now;
@@ -127,7 +159,7 @@ class BCMM_NativeBagDrag
   }
   else m_AirborneSince = 0;
   vector movement = controller.GetVelocity(); movement[1] = 0;
-  if (!m_Rope && controller.IsWeaponRaised()) return Fail("weapon raised while manually dragging");
+  if (!m_Rope) BCMM_TreatmentAccess.LowerWeapon(ChimeraCharacter.Cast(m_Actor));
   if (!m_Rope && controller.IsSprinting()) return Fail("sprinting while manually dragging");
   if (!m_Rope && movement.Length() > m_Settings.Get("manualBagDragMaxSpeedMetresPerSecond"))
   {
@@ -158,14 +190,29 @@ class BCMM_NativeBagDrag
   TraceBox path = new TraceBox();
   path.Mins = "-0.15 -0.1 -0.15";
   path.Maxs = "0.15 0.1 0.15";
-  path.Start = m_Bag.GetOrigin() + "0 0.2 0";
-  path.End = desired + "0 0.2 0";
+  vector bagPosition = m_Bag.GetOrigin();
+  TraceParam support = new TraceParam();
+  support.Start = Vector(bagPosition[0], Math.Max(bagPosition[1], m_Actor.GetOrigin()[1]) + 1, bagPosition[2]);
+  support.End = support.Start - "0 5 0";
+  support.Flags = floor.Flags;
+  support.LayerMask = floor.LayerMask;
+  support.ExcludeArray = exclusions;
+  float supportHit = m_Bag.GetWorld().TraceMove(support);
+  path.Start = bagPosition + "0 0.25 0";
+  if (supportHit < 1 && support.TraceNorm[1] > 0.3)
+   path.Start[1] = Math.Max(path.Start[1],support.Start[1] - 5 * supportHit + 0.25);
+  path.End = desired + "0 0.25 0";
   path.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
   // Obstructions include physical geometry without a projectile layer.
   path.TargetLayers = -1;
   path.ExcludeArray = exclusions;
   float pathFraction=m_Bag.GetWorld().TraceMove(path);
-  if (pathFraction < 0.99) return Fail("movement blocked");
+  if (pathFraction < 0.99)
+  {
+   string diagnostic;
+   if(System.GetCLIParam("bcmmIsland",diagnostic))PrintFormat("BCMM_DRAG_BLOCK hit=%1 fraction=%2 normal=%3 from=%4 to=%5",path.TraceEnt,pathFraction,path.TraceNorm,path.Start,path.End);
+   return Fail("movement blocked");
+  }
   vector velocity = (desired - m_Bag.GetOrigin()) * m_Settings.Get("bagDragResponsiveness");
   float speed = velocity.Length();
   float maximum = m_Settings.Get("bagDragMaxSpeedMetresPerSecond");
@@ -177,15 +224,44 @@ class BCMM_NativeBagDrag
   {
    normal.Normalize();
    vector frame[4]; m_Bag.GetWorldTransform(frame);
-   vector forward = frame[2];
-   float projection = forward[0]*normal[0] + forward[1]*normal[1] + forward[2]*normal[2];
-   forward -= normal * projection;
-   if (forward.LengthSq() < 0.01) forward = "0 0 1";
+   vector forward = frame[2]-normal*vector.Dot(frame[2],normal);
+   if(forward.LengthSq()<0.01)return Fail("invalid bag orientation");
    forward.Normalize();
-   vector right = BCMM_GripMath.Cross(normal, forward); right.Normalize();
-   frame[0] = right; frame[1] = normal; frame[2] = BCMM_GripMath.Cross(right, normal);
+   vector pull = m_Actor.GetOrigin() - m_Bag.GetOrigin();
+   pull -= normal*vector.Dot(pull,normal);
+   float yawSpeed=vector.Dot(physics.GetAngularVelocity(),normal);
+   if(pull.LengthSq()>0.04)
+   {
+    pull.Normalize();
+    // Positive local Z is always the rope end. Never choose the opposite
+    // heading merely because it requires a smaller turn.
+    float sine=vector.Dot(BCMM_GripMath.Cross(forward,pull),normal);
+    float cosine=vector.Dot(forward,pull);
+    float angle=Math.Atan2(sine,cosine);
+    // Constrain the towing end to the near hemisphere, pivoting around its
+    // attachment. The rear swings behind it instead of swapping ends.
+    float limit=1.3962634; // 80 degrees, leaving clearance before end reversal.
+    if(Math.AbsFloat(angle)>limit)
+    {
+     vector anchor=m_Bag.CoordToParent(ROPE_ANCHOR);
+     float lag=limit;
+     if(angle<0)lag=-limit;
+     vector pullRight=BCMM_GripMath.Cross(normal,pull);
+     forward=pull*Math.Cos(lag)-pullRight*Math.Sin(lag);
+     vector constrainedRight=BCMM_GripMath.Cross(normal,forward).Normalized();
+     frame[3]=anchor-constrainedRight*ROPE_ANCHOR[0]-normal*ROPE_ANCHOR[1]-forward*ROPE_ANCHOR[2];
+     angle=lag;
+    }
+    // Damped yaw spring drives the native rigid body. Retained angular
+    // velocity gives the rear inertia through corners and stops.
+    yawSpeed += (30*angle-10*yawSpeed)*elapsed;
+    yawSpeed=Math.Clamp(yawSpeed,-4,4);
+   }
+   else yawSpeed*=Math.Max(0,1-10*elapsed);
+   vector right=BCMM_GripMath.Cross(normal,forward).Normalized();
+   frame[0]=right;frame[1]=normal;frame[2]=BCMM_GripMath.Cross(right,normal);
    m_Bag.SetWorldTransform(frame);
-   physics.SetAngularVelocity(vector.Zero);
+   physics.SetAngularVelocity(normal*yawSpeed);
   }
   physics.SetActive(ActiveState.ACTIVE);
   physics.SetVelocity(velocity);
@@ -207,6 +283,9 @@ class BCMM_NativeBagDrag
 }
 modded class SCR_PlayerController
 {
+ void BCMM_RequestReleaseBag() { if (GetGame().GetPlayerController()==this) Rpc(BCMM_ReleaseOwnBag); }
+ [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+ protected void BCMM_ReleaseOwnBag() { BCMM_NativeBagDrag.ReleaseActor(GetControlledEntity()); }
  void BCMM_RequestBagDrag(IEntity bag, bool rope, bool release)
  {
   if (GetGame().GetPlayerController() != this || !bag) return;
@@ -231,7 +310,7 @@ class BCMM_DragBagAction : ScriptedUserAction
  override bool CanBeShownScript(IEntity user)
  {
   BCMM_BodyBagComponent bag = BCMM_BodyBagComponent.Cast(GetOwner().FindComponent(BCMM_BodyBagComponent));
-  return bag && bag.Ready() && !BCMM_BagSearchSessions.IsSearched(GetOwner()) && bag.State() == BCMM_BagCargoState.WORLD && bag.DraggingActor() == RplId.Invalid();
+  return bag && bag.Ready() && bag.State() == BCMM_BagCargoState.WORLD && bag.DraggingActor() == RplId.Invalid();
  }
  override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
  {

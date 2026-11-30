@@ -1,63 +1,3262 @@
-FrameWidgetClass { Name "BCMMMedicalRoot" {
-ImageWidgetClass { Name "Dim" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0 0 0 0.20 }
-FrameWidgetClass { Name "Panel" Slot FrameWidgetSlot { Anchor 0.24 0.19 0.76 0.81 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } {
-ImageWidgetClass { Name "Background" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.035 0.052 0.058 0.98 }
-ImageWidgetClass { Name "GoldRule" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0 0 1 0.003 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.68 0.56 0.26 1 }
-ImageWidgetClass { Name "HeaderShade" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0 0.005 1 0.13 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.065 0.085 0.09 1 }
-ImageWidgetClass { Name "CompanyLogo" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.0 0.018 0.14 0.119 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 1 Texture "{6AB4B3F3FD215005}UI/Textures/BCMM/CompanyLogo.edds" }
-TextWidgetClass { Name "MenuTitle" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.13 0.028 0.7 0.075 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "BCM MEDICAL" "Font Size" 23 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "MenuSubtitle" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.13 0.08 0.75 0.112 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "CASUALTY ASSESSMENT" "Font Size" 12 Color 0.56 0.63 0.63 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Close" Slot FrameWidgetSlot { Anchor 0.8 0.035 0.975 0.106 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TabCirculation" Slot FrameWidgetSlot { Anchor 0.025 0.15 0.175 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{5548F0143AE99095}" { m_bCanBeToggled 1 } } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TabAirway" Slot FrameWidgetSlot { Anchor 0.184 0.15 0.33399999999999996 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{5548F0143AE99095}" { m_bCanBeToggled 1 } } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TabSurgery" Slot FrameWidgetSlot { Anchor 0.343 0.15 0.493 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{5548F0143AE99095}" { m_bCanBeToggled 1 } } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TabMedication" Slot FrameWidgetSlot { Anchor 0.502 0.15 0.652 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{5548F0143AE99095}" { m_bCanBeToggled 1 } } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TabBlood" Slot FrameWidgetSlot { Anchor 0.661 0.15 0.811 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{5548F0143AE99095}" { m_bCanBeToggled 1 } } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "SwapPatient" Slot FrameWidgetSlot { Anchor 0.8200000000000001 0.15 0.9700000000000001 0.223 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-TextWidgetClass { Name "RegionLabel" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.237 0.68 0.275 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "Select body region" "Font Size" 17 Color 0.81 0.7 0.4 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ImageWidgetClass { Name "ContentRule" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.282 0.975 0.284 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.09 }
-ImageWidgetClass { Name "LeftRule" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.37 0.308 0.371 0.91 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.07 }
-ImageWidgetClass { Name "RightRule" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.69 0.308 0.691 0.91 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.07 }
-TextWidgetClass { Name "StatusHeading" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.303 0.35 0.343 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "STATUS" "Font Size" 16 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "Assessment" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.35 0.35 0.49 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "" "Font Size" 16 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "TreatmentHeading" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.508 0.35 0.548 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "TREATMENT" "Font Size" 16 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action0" Slot FrameWidgetSlot { Anchor 0.025 0.565 0.35 0.607 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action1" Slot FrameWidgetSlot { Anchor 0.025 0.614 0.35 0.656 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action2" Slot FrameWidgetSlot { Anchor 0.025 0.6629999999999999 0.35 0.705 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action3" Slot FrameWidgetSlot { Anchor 0.025 0.712 0.35 0.754 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action4" Slot FrameWidgetSlot { Anchor 0.025 0.7609999999999999 0.35 0.8029999999999999 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action5" Slot FrameWidgetSlot { Anchor 0.025 0.8099999999999999 0.35 0.852 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action6" "Is Visible" 0 Slot FrameWidgetSlot { Anchor 0.025 0.565 0.35 0.607 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action7" "Is Visible" 0 Slot FrameWidgetSlot { Anchor 0.025 0.565 0.35 0.607 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action8" "Is Visible" 0 Slot FrameWidgetSlot { Anchor 0.025 0.565 0.35 0.607 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "Action9" "Is Visible" 0 Slot FrameWidgetSlot { Anchor 0.025 0.565 0.35 0.607 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "MoreActions" Slot FrameWidgetSlot { Anchor 0.025 0.865 0.35 0.907 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-TextWidgetClass { Name "ActionPage" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.915 0.35 0.935 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "" "Font Size" 12 Color 0.5 0.58 0.59 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "AnatomyHint" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.385 0.312 0.675 0.355 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "CLICK A BODY PART" "Font Size" 12 Color 0.96 0.79 0.22 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-FrameWidgetClass { Name "AnatomyPanel" Slot FrameWidgetSlot { Anchor 0.53 0.652 0.53 0.652 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } {
-ImageWidgetClass { Name "Anatomy" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.86 0.88 0.86 1 Texture "{6AB4B3F3FD215004}UI/Textures/BCMM/Anatomy.edds" }
-ButtonWidgetClass { Name "Region0" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.4 0.015 0.6 0.18 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 0 } } { OverlayWidgetClass { Name "RegionContents0" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight0" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker0" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region1" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.34 0.18 0.66 0.35 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 1 } } { OverlayWidgetClass { Name "RegionContents1" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight1" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker1" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region2" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.35 0.35 0.65 0.51 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 2 } } { OverlayWidgetClass { Name "RegionContents2" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight2" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker2" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region3" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.65 0.2 0.83 0.58 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 3 } } { OverlayWidgetClass { Name "RegionContents3" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight3" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker3" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region4" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.17 0.2 0.35 0.58 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 4 } } { OverlayWidgetClass { Name "RegionContents4" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight4" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker4" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region5" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.51 0.51 0.7 0.99 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 5 } } { OverlayWidgetClass { Name "RegionContents5" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight5" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker5" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-ButtonWidgetClass { Name "Region6" style blank Color 1 1 1 1 Slot FrameWidgetSlot { Anchor 0.3 0.51 0.49 0.99 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { BCMM_AnatomyRegion { m_Region 6 } } { OverlayWidgetClass { Name "RegionContents6" Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } { ImageWidgetClass { Name "RegionHighlight6" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 0.80 0.16 0.8 } TextWidgetClass { Name "RegionMarker6" "Ignore Cursor" 1 Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 } Color 0.75 0.16 0.07 1 "Font Size" 13 "Min Font Size" 10 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } } } } } }
-} }
-TextWidgetClass { Name "PatientsHeading" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.303 0.975 0.343 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "PATIENTS" "Font Size" 16 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "TreatingLabel" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.355 0.975 0.383 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "CURRENT PATIENT" "Font Size" 12 Color 0.52 0.61 0.62 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "PatientName" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.39 0.975 0.445 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "" "Font Size" 18 Color 0.87 0.76 0.48 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "RosterHeading" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.472 0.975 0.51 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "MORE PATIENTS" "Font Size" 13 Color 0.84 0.87 0.86 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-TextWidgetClass { Name "RosterStatus" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.523 0.975 0.61 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "Other occupants in your vehicle appear here." "Font Size" 13 Color 0.56 0.63 0.63 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ScrollLayoutWidgetClass { Name "PatientScroll" Slot FrameWidgetSlot { Anchor 0.72 0.525 0.975 0.81 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } { VerticalLayoutWidgetClass { Name "PatientList" } } }
-ImageWidgetClass { Name "CheckProgressTrack" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.286 0.69 0.289 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.08 }
-ImageWidgetClass { Name "CheckProgressFill" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.286 0.025 0.286 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.94 0.69 0.28 1 }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TransportCarry" Slot FrameWidgetSlot { Anchor 0.72 0.895 0.842 0.932 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "TransportDrag" Slot FrameWidgetSlot { Anchor 0.85 0.895 0.975 0.932 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-TextWidgetClass { Name "TransportStatus" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.72 0.825 0.975 0.885 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "" "Font Size" 11 Color 0.62 0.71 0.70 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ImageWidgetClass { Name "FooterRule" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.942 0.975 0.944 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.09 }
-TextWidgetClass { Name "TreatmentStatus" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.957 0.69 0.991 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "Ready" "Font Size" 14 Color 0.62 0.71 0.70 1 FontProperties FontProperties { Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt" } }
-ButtonWidgetClass : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" { Name "CancelProcedure" Slot FrameWidgetSlot { Anchor 0.72 0.953 0.975 0.992 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ImageWidgetClass { Name "ProcedureTrack" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.938 0.69 0.950 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.15 }
-ImageWidgetClass { Name "ProcedureFill" "Ignore Cursor" 1 Slot FrameWidgetSlot { Anchor 0.025 0.938 0.025 0.938 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.76 0.63 0.3 1 }
-} } } }
+FrameWidgetClass {
+ Name "BCMMMedicalRoot"
+ {
+  FrameWidgetClass "{B6C4ED1CA1280002}" {
+   Name "TrainingGuidePanel"
+   Slot FrameWidgetSlot "{B6C4ED1CA1280003}" { Anchor 0.01 0.15 0.19 0.85 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+   {
+    ImageWidgetClass "{B6C4ED1CA1280004}" {
+     Name "TrainingGuideBackground"
+     Slot FrameWidgetSlot "{B6C4ED1CA1280005}" { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+     "Ignore Cursor" 1
+     Color 0.007 0.0123 0.0137 0.941
+    }
+    ScrollLayoutWidgetClass "{B6C4ED1CA1280020}" {
+     Name "TrainingGuideScroll"
+     Slot FrameWidgetSlot "{B6C4ED1CA1280021}" { Anchor 0.04 0.02 0.96 0.9 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+     {
+      VerticalLayoutWidgetClass "{B6C4ED1CA1280022}" {
+       Name "TrainingGuideList"
+       {
+        TextWidgetClass "{B6C4ED1CA1280023}" {
+         Name "TrainingGuideText"
+         Slot LayoutSlot "{B6C4ED1CA1280024}" { HorizontalAlign 3 }
+         "Font Size" 17
+         Color .85 .85 .85 1
+         FontProperties FontProperties "{B6C4ED1CA1280025}" { Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt" }
+        }
+       }
+      }
+     }
+    }
+    ButtonWidgetClass "{B6C4ED1CA1280009}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TrainingGuideClose"
+     Slot FrameWidgetSlot "{B6C4ED1CA128000A}" { Anchor 0.04 0.92 0.96 0.98 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+    }
+   }
+  }
+  FrameWidgetClass "{B6C4ED1CA1280030}" {
+   Name "TrainingGuideOpenContainer"
+   Slot FrameWidgetSlot "{B6C4ED1CA1280031}" { Anchor 0.01 0.87 0.19 0.92 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+   {
+    ButtonWidgetClass "{B6C4ED1CA128000B}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TrainingGuideOpen"
+     Slot FrameWidgetSlot "{B6C4ED1CA128000C}" { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+    }
+   }
+  }
+  ImageWidgetClass "{6ACAEC79F117AEDD}" {
+   Name "Dim"
+   Slot FrameWidgetSlot "{6ACAEC79F117AD24}" {
+    Anchor 0 0 1 1
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+   "Ignore Cursor" 1
+   Color 0 0 0 0.2
+  }
+  FrameWidgetClass "{6ACAEC79F117AD09}" {
+   Name "Panel"
+   Slot FrameWidgetSlot "{6ACAEC79F117AD03}" {
+    Anchor 0.20 0.15 0.86 0.85
+    OffsetLeft 0
+    OffsetTop 0
+    OffsetRight 0
+    OffsetBottom 0
+   }
+   {
+    BlurWidgetClass { Name "MedicalBlur" "Ignore Cursor" 1 Color 0.007 0.0123 0.0137 1 Intensity 0.4 "Tint Blend Mode" Add Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetRight 0 OffsetTop 0 OffsetBottom 0 } }
+    ImageWidgetClass "{6ACAEC79F117AD19}" {
+     Name "Background"
+     Slot FrameWidgetSlot "{6ACAEC79F117AD6C}" {
+      Anchor 0 0 1 1
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.007 0.0123 0.0137 0.941
+    }
+    ImageWidgetClass "{6ACAEC79F117AD6B}" {
+     Name "GoldRule"
+     Slot FrameWidgetSlot "{6ACAEC79F117AD63}" {
+      Anchor 0.025 0.223 0.975 0.227
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+    }
+    ImageWidgetClass "{6ACAEC79F117AD7A}" {
+     Name "HeaderShade"
+     Slot FrameWidgetSlot "{6ACAEC79F117AD77}" {
+      Anchor 0 0.005 1 0.13
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0 0 0 0
+    }
+    ImageWidgetClass "{6ACAEC79F117AD4D}" {
+     Name "CompanyLogo"
+     Slot FrameWidgetSlot "{6ACAEC79F117AD48}" {
+      Anchor 0 0.018 0.14 0.119
+      PositionX 0
+      OffsetLeft 0
+      PositionY -6
+      OffsetTop -6
+      SizeX 0
+      OffsetRight 0
+      SizeY 11
+      OffsetBottom -5
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Texture "{6AB4B3F3FD215005}UI/Textures/BCMM/CompanyLogo.edds"
+    }
+    TextWidgetClass "{6ACAEC79F117AD50}" {
+     Name "MenuTitle"
+     Slot FrameWidgetSlot "{6ACAEC79F117ADA5}" {
+      Anchor 0.13 0.02 0.77 0.09
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Text "BCM Medical"
+     "Font Size" 40
+     FontProperties FontProperties "{6ACAEC79F117ADB1}" {
+      Font "{CD2634D279AB011A}UI/Fonts/Roboto/Roboto_Bold.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F117AD80}" {
+     Name "MenuSubtitle"
+     Slot FrameWidgetSlot "{6ACAEC79F117AD9D}" {
+      Anchor 0.13 0.095 0.75 0.13
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .65 .65 .65 1
+     Text "Casualty assessment"
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F117AD96}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177028}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Close"
+     Slot FrameWidgetSlot "{6ACAEC79F117703D}" {
+      Anchor 0.8 0.035 0.975 0.106
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177018}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabCirculation"
+     Slot FrameWidgetSlot "{6ACAEC79F1177016}" {
+      Anchor 0.025 0.15 0.155 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F117707A}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabAirway"
+     Slot FrameWidgetSlot "{6ACAEC79F1177077}" {
+      Anchor 0.162 0.15 0.292 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F117705E}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabBlood"
+     Slot FrameWidgetSlot "{6ACAEC79F1177054}" {
+      Anchor 0.299 0.15 0.429 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11770AB}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabSurgery"
+     Slot FrameWidgetSlot "{6ACAEC79F11770A7}" {
+      Anchor 0.436 0.15 0.566 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177091}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabMedication"
+     Slot FrameWidgetSlot "{6ACAEC79F11770EC}" {
+      Anchor 0.573 0.15 0.703 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11770E1}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TabRecord"
+     Slot FrameWidgetSlot "{6ACAEC79F11770FD}" {
+      Anchor 0.71 0.15 0.84 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     components {
+      SCR_ButtonTextComponent "{5548F0143AE99095}" {
+       m_bCanBeToggled 1
+      }
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11770CA}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "SwapPatient"
+     Slot FrameWidgetSlot "{6ACAEC79F11770C0}" {
+      Anchor 0.847 0.15 0.977 0.223
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    TextWidgetClass "{6ACAEC79F11770DB}" {
+     Name "RegionLabel"
+     Slot FrameWidgetSlot "{6ACAEC79F1177721}" {
+      Anchor 0.025 0.237 0.68 0.275
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+     Text "Select body region"
+     "Font Size" 17
+     FontProperties FontProperties "{6ACAEC79F1177730}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    ImageWidgetClass "{6ACAEC79F117770B}" {
+     Name "ContentRule"
+     Slot FrameWidgetSlot "{6ACAEC79F1177701}" {
+      Anchor 0.025 0.282 0.975 0.284
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.09
+    }
+    ImageWidgetClass "{6ACAEC79F1177718}" {
+     Name "LeftRule"
+     Slot FrameWidgetSlot "{6ACAEC79F1177714}" {
+      Anchor 0.37 0.308 0.371 0.91
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.07
+    }
+    ImageWidgetClass "{6ACAEC79F1177761}" {
+     Name "RightRule"
+     Slot FrameWidgetSlot "{6ACAEC79F117777D}" {
+      Anchor 0.69 0.308 0.691 0.91
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.07
+    }
+    TextWidgetClass "{6ACAEC79F117777B}" {
+     Name "StatusHeading"
+     Slot FrameWidgetSlot "{6ACAEC79F1177777}" {
+      Anchor 0.025 0.303 0.35 0.343
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Text "Status"
+     "Font Size" 22
+     FontProperties FontProperties "{6ACAEC79F117774E}" {
+      Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+     }
+    }
+    ScrollLayoutWidgetClass "{6ACAEC79F1177740}" {
+     Name "AssessmentScroll"
+     Slot FrameWidgetSlot "{6ACAEC79F117775B}" {
+      Anchor 0.025 0.35 0.35 0.5
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     {
+      VerticalLayoutWidgetClass "{6ACAEC79F11777AE}" {
+       Name "AssessmentList"
+       {
+        TextWidgetClass "{6ACAEC79F11777A5}" {
+         Name "Assessment"
+         Slot LayoutSlot "{6ACAEC79F11777BE}" {
+          HorizontalAlign 3
+         }
+         "Font Size" 18
+        }
+       }
+      }
+     }
+    }
+    TextWidgetClass "{6ACAEC79F11777B6}" {
+     Name "TreatmentHeading"
+     Slot FrameWidgetSlot "{6ACAEC79F11777B2}" {
+      Anchor 0.025 0.508 0.35 0.548
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Text "Treatment"
+     "Font Size" 22
+     FontProperties FontProperties "{6ACAEC79F117778A}" {
+      Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177780}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action0"
+     Slot FrameWidgetSlot "{6ACAEC79F1177783}" {
+      Anchor 0.025 0.565 0.35 0.607
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F117779A}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action1"
+     Slot FrameWidgetSlot "{6ACAEC79F1177795}" {
+      Anchor 0.025 0.614 0.35 0.656
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177793}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action2"
+     Slot FrameWidgetSlot "{6ACAEC79F11777E9}" {
+      Anchor 0.025 0.663 0.35 0.705
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11777E1}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action3"
+     Slot FrameWidgetSlot "{6ACAEC79F11777FC}" {
+      Anchor 0.025 0.712 0.35 0.754
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11777FA}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action4"
+     Slot FrameWidgetSlot "{6ACAEC79F11777F5}" {
+      Anchor 0.025 0.761 0.35 0.803
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11777CD}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action5"
+     Slot FrameWidgetSlot "{6ACAEC79F11777CF}" {
+      Anchor 0.025 0.81 0.35 0.852
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F11777C7}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action6"
+     Slot FrameWidgetSlot "{6ACAEC79F11777C3}" {
+      Anchor 0.025 0.565 0.35 0.607
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Is Visible" 0
+    }
+    ButtonWidgetClass "{6ACAEC79F11777D9}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action7"
+     Slot FrameWidgetSlot "{6ACAEC79F11777D5}" {
+      Anchor 0.025 0.565 0.35 0.607
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Is Visible" 0
+    }
+    ButtonWidgetClass "{6ACAEC79F11777D3}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action8"
+     Slot FrameWidgetSlot "{6ACAEC79F117762F}" {
+      Anchor 0.025 0.565 0.35 0.607
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Is Visible" 0
+    }
+    ButtonWidgetClass "{6ACAEC79F117761D}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "Action9"
+     Slot FrameWidgetSlot "{6ACAEC79F1177513}" {
+      Anchor 0.025 0.565 0.35 0.607
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Is Visible" 0
+    }
+    ButtonWidgetClass "{6ACAEC79F117756A}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "MoreActions"
+     Slot FrameWidgetSlot "{6ACAEC79F1177565}" {
+      Anchor 0.025 0.865 0.35 0.907
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177562}" {
+     Name "ActionPage"
+     Slot FrameWidgetSlot "{6ACAEC79F117757E}" {
+      Anchor 0.025 0.915 0.35 0.935
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .65 .65 .65 1
+     Text ""
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F1177576}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177572}" {
+     Name "AnatomyHint"
+     Slot FrameWidgetSlot "{6ACAEC79F117754E}" {
+      Anchor 0.385 0.312 0.675 0.355
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+     Text "Select a body part"
+     "Font Size" 12
+     FontProperties FontProperties "{6ACAEC79F1177546}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    FrameWidgetClass "{6ACAEC79F1177543}" {
+     Name "AnatomyPanel"
+     Slot FrameWidgetSlot "{6ACAEC79F11775A0}" {
+      Anchor 0.53 0.652 0.53 0.652
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     {
+      ImageWidgetClass "{6ACAEC79F11775BE}" {
+       Name "Anatomy"
+       Slot FrameWidgetSlot "{6ACAEC79F11775BA}" {
+        Anchor 0 0 1 1
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       "Ignore Cursor" 1
+       Color .85 .85 .85 1
+       Texture "{6AB4B3F3FD215004}UI/Textures/BCMM/Anatomy.edds"
+      }
+      ButtonWidgetClass "{6ACAEC79F117758F}" {
+       Name "Region0"
+       Slot FrameWidgetSlot "{6ACAEC79F1177583}" {
+        Anchor 0.4 0.015 0.6 0.18
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177597}" {
+         m_Region HEAD
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F11775E4}" {
+         Name "RegionContents0"
+         Slot ButtonWidgetSlot "{6ACAEC79F11775FA}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F11775F0}" {
+           Name "RegionHighlight0"
+           Slot OverlayWidgetSlot "{6ACAEC79F11775CE}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F11775CB}" {
+           Name "RegionMarker0"
+           Slot OverlayWidgetSlot "{6ACAEC79F11775C7}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F11775DD}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F11775DA}" {
+           Name "BloodIcon0"
+           Slot OverlayWidgetSlot "{6ACAEC79F11775D0}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F117742F}" {
+             Name "BloodIcon0Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177422}" {
+               Name "BloodIcon0Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F117743E}" {
+                 Name "BloodIcon0Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F117743B}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177432}" {
+                 Name "BloodIcon0Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177409}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177407}" {
+                 Name "BloodIcon0Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177402}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117741F}" {
+                 Name "BloodIcon0Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F117741A}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177410}" {
+                 Name "BloodIcon0Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F117746C}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177469}" {
+                 Name "BloodIcon0Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177462}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117747F}" {
+                 Name "BloodIcon0Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F117747A}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177477}" {
+                 Name "BloodIcon0Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177473}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177448}" {
+                 Name "BloodIcon0Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F117744B}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177440}" {
+                 Name "BloodIcon0Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177459}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177452}" {
+           Name "BoneIcon0"
+           Slot OverlayWidgetSlot "{6ACAEC79F11774AE}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F11774AB}" {
+             Name "BoneIcon0Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F11774A2}" {
+               Name "BoneIcon0Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F11774BE}" {
+                 Name "BoneIcon0Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774BA}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774B0}" {
+                 Name "BoneIcon0Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774B3}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177489}" {
+                 Name "BoneIcon0Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177485}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177483}" {
+                 Name "BoneIcon0Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F117749E}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177494}" {
+                 Name "BoneIcon0Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177491}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774EE}" {
+                 Name "BoneIcon0Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774E9}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774E2}" {
+                 Name "BoneIcon0Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774F3}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774C8}" {
+                 Name "BoneIcon0Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774C4}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774C2}" {
+                 Name "BoneIcon0Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774DE}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11774DB}" {
+                 Name "BoneIcon0Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F11774D7}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1177B29}" {
+       Name "Region1"
+       Slot FrameWidgetSlot "{6ACAEC79F1177B27}" {
+        Anchor 0.34 0.18 0.66 0.35
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177B3D}" {
+         m_Region CHEST
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F1177B39}" {
+         Name "RegionContents1"
+         Slot ButtonWidgetSlot "{6ACAEC79F1177B35}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F1177B30}" {
+           Name "RegionHighlight1"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177B0C}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F1177B08}" {
+           Name "RegionMarker1"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177B0B}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F1177B01}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177B1D}" {
+           Name "BloodIcon1"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177B19}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177B15}" {
+             Name "BloodIcon1Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177B6C}" {
+               Name "BloodIcon1Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177B6F}" {
+                 Name "BloodIcon1Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B6A}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177B60}" {
+                 Name "BloodIcon1Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B63}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177B78}" {
+                 Name "BloodIcon1Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B7B}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177B71}" {
+                 Name "BloodIcon1Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B45}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177B43}" {
+                 Name "BloodIcon1Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B5F}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177B54}" {
+                 Name "BloodIcon1Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B50}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BAD}" {
+                 Name "BloodIcon1Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BA9}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BA6}" {
+                 Name "BloodIcon1Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BA1}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BBE}" {
+                 Name "BloodIcon1Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BB9}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BB6}" {
+                 Name "BloodIcon1Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BB2}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177B8A}" {
+           Name "BoneIcon1"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177B86}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177B83}" {
+             Name "BoneIcon1Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177B99}" {
+               Name "BoneIcon1Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177B94}" {
+                 Name "BoneIcon1Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177B90}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BED}" {
+                 Name "BoneIcon1Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BE9}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BE6}" {
+                 Name "BoneIcon1Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BE1}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BFF}" {
+                 Name "BoneIcon1Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BFA}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BF7}" {
+                 Name "BoneIcon1Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BF3}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BC8}" {
+                 Name "BoneIcon1Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BCB}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BC0}" {
+                 Name "BoneIcon1Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BC3}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BD9}" {
+                 Name "BoneIcon1Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177BD4}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177BD1}" {
+                 Name "BoneIcon1Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A2C}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A29}" {
+                 Name "BoneIcon1Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A25}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1177A3E}" {
+       Name "Region2"
+       Slot FrameWidgetSlot "{6ACAEC79F1177A3A}" {
+        Anchor 0.35 0.35 0.65 0.51
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177A30}" {
+         m_Region ABDOMEN
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F1177A33}" {
+         Name "RegionContents2"
+         Slot ButtonWidgetSlot "{6ACAEC79F1177A0E}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F1177A09}" {
+           Name "RegionHighlight2"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177A05}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F1177A01}" {
+           Name "RegionMarker2"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177A1C}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F1177A62}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177A7E}" {
+           Name "BloodIcon2"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177A7A}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177A76}" {
+             Name "BloodIcon2Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177A73}" {
+               Name "BloodIcon2Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177A4E}" {
+                 Name "BloodIcon2Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A4A}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A47}" {
+                 Name "BloodIcon2Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A42}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A5F}" {
+                 Name "BloodIcon2Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A5A}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A57}" {
+                 Name "BloodIcon2Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A52}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177AA8}" {
+                 Name "BloodIcon2Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177AA4}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177AA1}" {
+                 Name "BloodIcon2Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177ABD}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177ABA}" {
+                 Name "BloodIcon2Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177AB5}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177AB2}" {
+                 Name "BloodIcon2Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A8D}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A8A}" {
+                 Name "BloodIcon2Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A86}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177A83}" {
+                 Name "BloodIcon2Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177A9F}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177A96}" {
+           Name "BoneIcon2"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177A92}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177AEE}" {
+             Name "BoneIcon2Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177AEB}" {
+               Name "BoneIcon2Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177AE6}" {
+                 Name "BoneIcon2Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177ACB}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177AC1}" {
+                 Name "BoneIcon2Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177ADD}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177ADA}" {
+                 Name "BoneIcon2Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177AD5}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177AD2}" {
+                 Name "BoneIcon2Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F117792D}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117792B}" {
+                 Name "BoneIcon2Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177920}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117793D}" {
+                 Name "BoneIcon2Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177938}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177936}" {
+                 Name "BoneIcon2Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177931}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117790E}" {
+                 Name "BoneIcon2Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177909}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177907}" {
+                 Name "BoneIcon2Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177902}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177967}" {
+                 Name "BoneIcon2Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177963}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1177974}" {
+       Name "Region3"
+       Slot FrameWidgetSlot "{6ACAEC79F1177971}" {
+        Anchor 0.65 0.2 0.83 0.58
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F117794F}" {
+         m_Region LEFT_ARM
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F117794A}" {
+         Name "RegionContents3"
+         Slot ButtonWidgetSlot "{6ACAEC79F1177945}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F1177940}" {
+           Name "RegionHighlight3"
+           Slot OverlayWidgetSlot "{6ACAEC79F117795C}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F1177958}" {
+           Name "RegionMarker3"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177954}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F1177951}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F11779AC}" {
+           Name "BloodIcon3"
+           Slot OverlayWidgetSlot "{6ACAEC79F11779A8}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F11779A4}" {
+             Name "BloodIcon3Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F11779A1}" {
+               Name "BloodIcon3Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F11779BC}" {
+                 Name "BloodIcon3Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779BF}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11779B5}" {
+                 Name "BloodIcon3Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779B0}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117798D}" {
+                 Name "BloodIcon3Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177988}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177985}" {
+                 Name "BloodIcon3Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177981}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117799E}" {
+                 Name "BloodIcon3Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F117799A}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177997}" {
+                 Name "BloodIcon3Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177992}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11779EF}" {
+                 Name "BloodIcon3Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779EA}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11779E7}" {
+                 Name "BloodIcon3Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779E3}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11779F8}" {
+                 Name "BloodIcon3Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779FB}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11779F1}" {
+                 Name "BloodIcon3Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F11779CD}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F11779DF}" {
+           Name "BoneIcon3"
+           Slot OverlayWidgetSlot "{6ACAEC79F11779DB}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F11779D7}" {
+             Name "BoneIcon3Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F117782C}" {
+               Name "BoneIcon3Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177826}" {
+                 Name "BoneIcon3Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177822}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117783F}" {
+                 Name "BoneIcon3Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F117783A}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177837}" {
+                 Name "BoneIcon3Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177832}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177801}" {
+                 Name "BoneIcon3Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F117781D}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117781B}" {
+                 Name "BoneIcon3Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177817}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117786C}" {
+                 Name "BoneIcon3Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F117786F}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177865}" {
+                 Name "BoneIcon3Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177860}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117787D}" {
+                 Name "BoneIcon3Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177874}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177871}" {
+                 Name "BoneIcon3Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F117784D}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F117784A}" {
+                 Name "BoneIcon3Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177846}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F117785F}" {
+       Name "Region4"
+       Slot FrameWidgetSlot "{6ACAEC79F117785B}" {
+        Anchor 0.17 0.2 0.35 0.58
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177851}" {
+         m_Region RIGHT_ARM
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F1177853}" {
+         Name "RegionContents4"
+         Slot ButtonWidgetSlot "{6ACAEC79F11778AE}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F11778A9}" {
+           Name "RegionHighlight4"
+           Slot OverlayWidgetSlot "{6ACAEC79F11778A5}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F11778A1}" {
+           Name "RegionMarker4"
+           Slot OverlayWidgetSlot "{6ACAEC79F11778BC}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F11778B9}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F11778B5}" {
+           Name "BloodIcon4"
+           Slot OverlayWidgetSlot "{6ACAEC79F11778B0}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177895}" {
+             Name "BloodIcon4Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177893}" {
+               Name "BloodIcon4Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F11778EE}" {
+                 Name "BloodIcon4Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778EA}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778E7}" {
+                 Name "BloodIcon4Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778E3}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778F8}" {
+                 Name "BloodIcon4Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778FB}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778F0}" {
+                 Name "BloodIcon4Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778CC}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778C9}" {
+                 Name "BloodIcon4Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778C5}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778C2}" {
+                 Name "BloodIcon4Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778DA}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F11778D7}" {
+                 Name "BloodIcon4Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F11778D2}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F2F}" {
+                 Name "BloodIcon4Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F2B}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F20}" {
+                 Name "BloodIcon4Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F3C}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F39}" {
+                 Name "BloodIcon4Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F0E}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177F06}" {
+           Name "BoneIcon4"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177F02}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177F1F}" {
+             Name "BoneIcon4Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177F14}" {
+               Name "BoneIcon4Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177F10}" {
+                 Name "BoneIcon4Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F6D}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F6A}" {
+                 Name "BoneIcon4Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F66}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F63}" {
+                 Name "BoneIcon4Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F7E}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F7B}" {
+                 Name "BoneIcon4Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F76}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F4C}" {
+                 Name "BoneIcon4Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F4F}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F44}" {
+                 Name "BoneIcon4Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F40}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F5D}" {
+                 Name "BoneIcon4Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F58}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177F55}" {
+                 Name "BoneIcon4Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177F50}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177FAD}" {
+                 Name "BoneIcon4Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177FA9}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177FA6}" {
+                 Name "BoneIcon4Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177FA3}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1177FB4}" {
+       Name "Region5"
+       Slot FrameWidgetSlot "{6ACAEC79F1177FB0}" {
+        Anchor 0.51 0.51 0.7 0.99
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177F8E}" {
+         m_Region LEFT_LEG
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F1177F88}" {
+         Name "RegionContents5"
+         Slot ButtonWidgetSlot "{6ACAEC79F1177F84}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F1177F87}" {
+           Name "RegionHighlight5"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177F83}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F1177F9F}" {
+           Name "RegionMarker5"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177F9A}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F1177F97}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177F93}" {
+           Name "BloodIcon5"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177FEE}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177FEA}" {
+             Name "BloodIcon5Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177FE2}" {
+               Name "BloodIcon5Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177FFC}" {
+                 Name "BloodIcon5Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177FF9}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177FF6}" {
+                 Name "BloodIcon5Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177FF1}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177FCF}" {
+                 Name "BloodIcon5Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177FCA}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177FC7}" {
+                 Name "BloodIcon5Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E24}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E23}" {
+                 Name "BloodIcon5Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E3F}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E35}" {
+                 Name "BloodIcon5Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E31}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E0F}" {
+                 Name "BloodIcon5Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E0A}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E00}" {
+                 Name "BloodIcon5Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E1C}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E19}" {
+                 Name "BloodIcon5Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E15}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E6E}" {
+                 Name "BloodIcon5Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E6A}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177E62}" {
+           Name "BoneIcon5"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177E7E}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177E42}" {
+             Name "BoneIcon5Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177E58}" {
+               Name "BoneIcon5Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177E5B}" {
+                 Name "BoneIcon5Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E57}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177EAC}" {
+                 Name "BoneIcon5Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EAF}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177EA4}" {
+                 Name "BoneIcon5Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EA0}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177EBD}" {
+                 Name "BoneIcon5Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EB8}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177EB5}" {
+                 Name "BoneIcon5Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EB1}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E8E}" {
+                 Name "BoneIcon5Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E89}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E87}" {
+                 Name "BoneIcon5Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E82}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E98}" {
+                 Name "BoneIcon5Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177E9B}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177E90}" {
+                 Name "BoneIcon5Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EEC}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177EE9}" {
+                 Name "BoneIcon5Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177EE5}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1177EFD}" {
+       Name "Region6"
+       Slot FrameWidgetSlot "{6ACAEC79F1177EFA}" {
+        Anchor 0.3 0.51 0.49 0.99
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       Color 1 1 1 1
+       components {
+        BCMM_AnatomyRegion "{6ACAEC79F1177EF7}" {
+         m_Region RIGHT_LEG
+        }
+       }
+       style blank
+       {
+        OverlayWidgetClass "{6ACAEC79F1177EF2}" {
+         Name "RegionContents6"
+         Slot ButtonWidgetSlot "{6ACAEC79F1177ECD}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         {
+          ImageWidgetClass "{6ACAEC79F1177EC8}" {
+           Name "RegionHighlight6"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177EC4}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 1
+           Color 0.761 0.392 0.078 0.8
+          }
+          TextWidgetClass "{6ACAEC79F1177EC7}" {
+           Name "RegionMarker6"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177EC3}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+           }
+           "Ignore Cursor" 1
+           Color 0.75 0.16 0.07 1
+           "Font Size" 13
+           "Min Font Size" 10
+           FontProperties FontProperties "{6ACAEC79F1177ED8}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177D2A}" {
+           Name "BloodIcon6"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177D26}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 0 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177D22}" {
+             Name "BloodIcon6Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177D38}" {
+               Name "BloodIcon6Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177D3B}" {
+                 Name "BloodIcon6Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D37}" {
+                  Anchor 0.4 0 0.5 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D0C}" {
+                 Name "BloodIcon6Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D10}" {
+                  Anchor 0.4 0.1 0.6 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D6E}" {
+                 Name "BloodIcon6Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D69}" {
+                  Anchor 0.3 0.2 0.6 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D66}" {
+                 Name "BloodIcon6Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D61}" {
+                  Anchor 0.3 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D7F}" {
+                 Name "BloodIcon6Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D74}" {
+                  Anchor 0.2 0.4 0.7 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D71}" {
+                 Name "BloodIcon6Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D4C}" {
+                  Anchor 0.2 0.5 0.8 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D49}" {
+                 Name "BloodIcon6Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D44}" {
+                  Anchor 0.1 0.6 0.8 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D41}" {
+                 Name "BloodIcon6Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D5C}" {
+                  Anchor 0.1 0.7 0.8 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D59}" {
+                 Name "BloodIcon6Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D55}" {
+                  Anchor 0.2 0.8 0.7 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D52}" {
+                 Name "BloodIcon6Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DAE}" {
+                  Anchor 0.3 0.9 0.6 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass "{6ACAEC79F1177DA5}" {
+           Name "BoneIcon6"
+           Slot OverlayWidgetSlot "{6ACAEC79F1177DA1}" {
+            HorizontalAlign 1
+            VerticalAlign 1
+            Padding 18 16 0 0
+           }
+           "Is Visible" 0
+           "Ignore Cursor" 1
+           {
+            SizeLayoutWidgetClass "{6ACAEC79F1177DBD}" {
+             Name "BoneIcon6Size"
+             AllowWidthOverride 1
+             WidthOverride 17
+             AllowHeightOverride 1
+             HeightOverride 17
+             {
+              FrameWidgetClass "{6ACAEC79F1177D80}" {
+               Name "BoneIcon6Pixels"
+               {
+                ImageWidgetClass "{6ACAEC79F1177D83}" {
+                 Name "BoneIcon6Ink0"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D9F}" {
+                  Anchor 0.6 0 0.8 0.1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177D94}" {
+                 Name "BoneIcon6Ink1"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177D90}" {
+                  Anchor 0.5 0.1 0.9 0.2
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DED}" {
+                 Name "BoneIcon6Ink2"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DE8}" {
+                  Anchor 0.5 0.2 0.9 0.3
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DE6}" {
+                 Name "BoneIcon6Ink3"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DE1}" {
+                  Anchor 0.4 0.3 0.7 0.4
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DFF}" {
+                 Name "BoneIcon6Ink4"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DFA}" {
+                  Anchor 0.5 0.4 0.6 0.5
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DF7}" {
+                 Name "BoneIcon6Ink5"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DF3}" {
+                  Anchor 0.3 0.5 0.4 0.6
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DC8}" {
+                 Name "BoneIcon6Ink6"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DC4}" {
+                  Anchor 0.2 0.6 0.5 0.7
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DC1}" {
+                 Name "BoneIcon6Ink7"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DDC}" {
+                  Anchor 0.1 0.7 0.5 0.8
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177DD9}" {
+                 Name "BoneIcon6Ink8"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177DD5}" {
+                  Anchor 0 0.8 0.4 0.9
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+                ImageWidgetClass "{6ACAEC79F1177C2B}" {
+                 Name "BoneIcon6Ink9"
+                 Slot FrameWidgetSlot "{6ACAEC79F1177C27}" {
+                  Anchor 0 0.9 0.3 1
+                  OffsetLeft 0
+                  OffsetTop 0
+                  OffsetRight 0
+                  OffsetBottom 0
+                 }
+                 "Ignore Cursor" 1
+                 Color 1 1 1 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177C3B}" {
+     Name "PatientsHeading"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C6B}" {
+      Anchor 0.72 0.303 0.975 0.343
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Text "Patients"
+     "Font Size" 22
+     FontProperties FontProperties "{6ACAEC79F1177C7C}" {
+      Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177C78}" {
+     Name "TreatingLabel"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C7B}" {
+      Anchor 0.72 0.355 0.975 0.383
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .65 .65 .65 1
+     Text "Current patient"
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F1177C73}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177C4F}" {
+     Name "PatientName"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C4A}" {
+      Anchor 0.72 0.39 0.975 0.445
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+     Text ""
+     "Font Size" 18
+     FontProperties FontProperties "{6ACAEC79F1177C41}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177C5C}" {
+     Name "RosterHeading"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C59}" {
+      Anchor 0.72 0.472 0.975 0.51
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 1
+     Text "Other patients"
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F1177C50}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177CAC}" {
+     Name "RosterStatus"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CAB}" {
+      Anchor 0.72 0.523 0.975 0.61
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .65 .65 .65 1
+     Text "Other occupants in your vehicle appear here."
+     "Font Size" 13
+     FontProperties FontProperties "{6ACAEC79F1177CBC}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    ScrollLayoutWidgetClass "{6ACAEC79F1177CB9}" {
+     Name "PatientScroll"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CB4}" {
+      Anchor 0.72 0.525 0.975 0.722
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     {
+      VerticalLayoutWidgetClass "{6ACAEC79F1177CB2}" {
+       Name "PatientList"
+      }
+     }
+    }
+    ImageWidgetClass "{6ACAEC79F1177C8E}" {
+     Name "CheckProgressTrack"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C8B}" {
+      Anchor 0.025 0.286 0.69 0.289
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.08
+    }
+    ImageWidgetClass "{6ACAEC79F1177C81}" {
+     Name "CheckProgressFill"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C9D}" {
+      Anchor 0.025 0.286 0.025 0.286
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+    }
+    ButtonWidgetClass "{6ACAEC79F1177C96}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "UnloadBag"
+     Slot FrameWidgetSlot "{6ACAEC79F1177C92}" {
+      Anchor 0.72 0.734 0.975 0.8
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177CE9}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "PatientKit"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CE4}" {
+      Anchor 0.18 0.505 0.35 0.55
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177CE3}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TransportCarry"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CFE}" {
+      Anchor 0.72 0.895 0.842 0.932
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1177CF5}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "TransportDrag"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CF0}" {
+      Anchor 0.85 0.895 0.975 0.932
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    TextWidgetClass "{6ACAEC79F1177CCD}" {
+     Name "TransportStatus"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CC8}" {
+      Anchor 0.72 0.825 0.975 0.885
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .75 .75 .75 1
+     Text ""
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F1177CC7}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    ImageWidgetClass "{6ACAEC79F1177CC3}" {
+     Name "FooterRule"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CDE}" {
+      Anchor 0.025 0.942 0.975 0.944
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.09
+    }
+    TextWidgetClass "{6ACAEC79F1177CD4}" {
+     Name "TreatmentStatus"
+     Slot FrameWidgetSlot "{6ACAEC79F1177CD7}" {
+      Anchor 0.025 0.957 0.69 0.991
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color .75 .75 .75 1
+     Text "Ready"
+     "Font Size" 16
+     FontProperties FontProperties "{6ACAEC79F117632F}" {
+      Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+     }
+    }
+    ButtonWidgetClass "{6ACAEC79F1176324}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+     Name "CancelProcedure"
+     Slot FrameWidgetSlot "{6ACAEC79F1176321}" {
+      Anchor 0.72 0.953 0.975 0.992
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+    }
+    ImageWidgetClass "{6ACAEC79F117633E}" {
+     Name "ProcedureTrack"
+     Slot FrameWidgetSlot "{6ACAEC79F1176339}" {
+      Anchor 0.025 0.938 0.69 0.95
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.15
+    }
+    ImageWidgetClass "{6ACAEC79F1176337}" {
+     Name "ProcedureFill"
+     Slot FrameWidgetSlot "{6ACAEC79F1176332}" {
+      Anchor 0.025 0.938 0.025 0.938
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Color 0.761 0.392 0.078 1
+    }
+    FrameWidgetClass "{6ACAEC79F1176308}" {
+     Name "RecordPanel"
+     Slot FrameWidgetSlot "{6ACAEC79F117631D}" {
+      Anchor 0.015 0.232 0.985 0.935
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Is Visible" 0
+     {
+      ImageWidgetClass "{6ACAEC79F117631A}" {
+       Name "RecordBackground"
+       Slot FrameWidgetSlot "{6ACAEC79F1176316}" {
+        Anchor 0 0 1 1
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       "Ignore Cursor" 1
+       Color 0.007 0.0123 0.0137 1
+      }
+      TextWidgetClass "{6ACAEC79F117636C}" {
+       Name "RecordText"
+       Slot FrameWidgetSlot "{6ACAEC79F117636F}" {
+        Anchor 0.035 0.03 0.965 0.85
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+       "Ignore Cursor" 1
+       Color 1 1 1 1
+       Text "Loading medical record..."
+       "Font Size" 18
+       FontProperties FontProperties "{6ACAEC79F1176367}" {
+        Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F117637D}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+       Name "RecordNewer"
+       Slot FrameWidgetSlot "{6ACAEC79F1176378}" {
+        Anchor 0.03 0.88 0.22 0.98
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+      }
+      ButtonWidgetClass "{6ACAEC79F1176377}" : "{6AB4B3F3FD215006}UI/layouts/BCMM/MedicalButton.layout" {
+       Name "RecordOlder"
+       Slot FrameWidgetSlot "{6ACAEC79F1176373}" {
+        Anchor 0.77 0.88 0.96 0.98
+        OffsetLeft 0
+        OffsetTop 0
+        OffsetRight 0
+        OffsetBottom 0
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

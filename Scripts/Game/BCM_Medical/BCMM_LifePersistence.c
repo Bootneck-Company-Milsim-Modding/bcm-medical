@@ -185,6 +185,7 @@ modded class SCR_BaseGameMode
  {
   if(Replication.IsServer() && m_BCMMLifeLoadFault && BCMM_ReadSetting("livesEnabled")>0.5)
   {
+   SCR_BaseGameMode.Cast(this).BCMM_UpdateRosterLives(playerId, 0);
    SCR_PlayerController player=SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
    if(player)player.BCMM_SendLifeStatus(0,false,true);
    return;

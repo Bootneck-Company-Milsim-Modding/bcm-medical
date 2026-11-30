@@ -1,1 +1,7 @@
-MatPBRBasic { BCRMap "{202CC94A82D25B65}Assets/Medical/FieldStretcher/Data/FieldStretcher_0_BCR.edds" NMOMap "{31461081E5D4B249}Assets/Medical/FieldStretcher/Data/FieldStretcher_0_NMO.edds" }
+MatPBRBasic : "{AD04B939A2C3F083}Assets/_BaseMaterials/Equipment_MatPBRBasic.emat" {
+ Color 0.028 0.029 0.016 1
+ RoughnessScale 0.8
+ MetalnessScale 0
+ CavityFromAO 1
+ NMOMap "{31461081E5D4B249}Assets/Medical/FieldStretcher/Data/FieldStretcher_0_NMO.edds"
+}

@@ -12,6 +12,22 @@ class BCMM_AnatomyRegion : SCR_ScriptedWidgetComponent
   if (BCMM_MedicalMenu.Current()) BCMM_MedicalMenu.Current().HoverRegion(m_Region, false);
   return true;
  }
+ override bool OnFocus(Widget w, int x, int y)
+ {
+  if (BCMM_MedicalMenu.Current()) BCMM_MedicalMenu.Current().HoverRegion(m_Region, true);
+  return false;
+ }
+ override bool OnFocusLost(Widget w, int x, int y)
+ {
+  if (BCMM_MedicalMenu.Current()) BCMM_MedicalMenu.Current().HoverRegion(m_Region, false);
+  return false;
+ }
+ override bool OnController(Widget w, ControlID control, int value)
+ {
+  if (control != ControlID.SELECT || !BCMM_MedicalMenu.Current()) return false;
+  if (value > 0) BCMM_MedicalMenu.Current().SelectRegion(m_Region);
+  return true;
+ }
  override bool OnClick(Widget w, int x, int y, int button)
  {
   if (button != 0 || !BCMM_MedicalMenu.Current()) return false;
@@ -22,6 +38,25 @@ class BCMM_AnatomyRegion : SCR_ScriptedWidgetComponent
 class BCMM_MedicalMenu : ChimeraMenuBase
 {
  protected static BCMM_MedicalMenu s_Open;
+ protected static bool s_GuideMinimised;
+ protected bool m_GuideAvailable;
+ static void ReceiveTrainingGuide(RplId target,int view,string guide)
+ {
+  if(!s_Open || s_Open.m_Target!=target || s_Open.m_View!=view) return;
+  s_Open.m_GuideAvailable=!guide.IsEmpty();
+  s_Open.SetText("TrainingGuideText",guide);
+  s_Open.UpdateGuideVisibility();
+ }
+ void ToggleTrainingGuide() { s_GuideMinimised=!s_GuideMinimised; UpdateGuideVisibility(); }
+ protected void UpdateGuideVisibility()
+ {
+  bool available = m_GuideAvailable && Player() && Target();
+  Widget panel=GetRootWidget().FindAnyWidget("TrainingGuidePanel");
+  Widget button=GetRootWidget().FindAnyWidget("TrainingGuideOpenContainer");
+  if(panel) panel.SetVisible(available && !s_GuideMinimised);
+  if(button) button.SetVisible(available && s_GuideMinimised);
+ }
+
  protected static RplId s_RequestedTarget = RplId.Invalid();
  protected static int s_NextView;
  protected RplId m_Target = RplId.Invalid();
@@ -43,6 +78,7 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  protected ref array<string> m_ActionLabels = {};
  protected ref array<bool> m_ActionEnabled = {};
  protected int m_ActionPage;
+ protected bool m_PatientKit;
  protected ref array<int> m_Supplies = {};
  protected ref map<string, string> m_Findings = new map<string, string>();
  static BCMM_MedicalMenu Current() { return s_Open; }
@@ -94,8 +130,9 @@ class BCMM_MedicalMenu : ChimeraMenuBase
    TextWidget text = TextWidget.Cast(root.FindAnyWidget("Text"));
    if (text)
    {
-    text.SetMinFontSize(14);text.SetDesiredFontSize(16);
-    if(name.StartsWith("Transport")){text.SetMinFontSize(10);text.SetDesiredFontSize(12);}
+    text.SetMinFontSize(14);text.SetDesiredFontSize(18);
+    if(name.StartsWith("Tab")){text.SetMinFontSize(14);text.SetDesiredFontSize(18);}
+    if(name.StartsWith("Transport")){text.SetMinFontSize(14);text.SetDesiredFontSize(18);}
    }
   }
   return button;
@@ -109,15 +146,23 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if (Player() && Target() != Player().GetControlledEntity()) m_SwapTarget = m_Target;
   m_View = ++s_NextView;
   BindAll();
+  SCR_ButtonTextComponent guideButton=Bind("TrainingGuideOpen","Guide");
+  if(guideButton) guideButton.m_OnClicked.Insert(ToggleTrainingGuide);
+  guideButton=Bind("TrainingGuideClose","Minimise guide");
+  if(guideButton) guideButton.m_OnClicked.Insert(ToggleTrainingGuide);
+  TextWidget guideText=TextWidget.Cast(GetRootWidget().FindAnyWidget("TrainingGuideText"));
+  if(guideText) { guideText.SetTextWrapping(true); guideText.SetMinFontSize(10); guideText.SetDesiredFontSize(18); }
+  UpdateGuideVisibility();
+  UpdateSupplySource();
   TextWidget anatomyHint = TextWidget.Cast(GetRootWidget().FindAnyWidget("AnatomyHint"));
-  if (anatomyHint) { anatomyHint.SetTextWrapping(true); anatomyHint.SetMinFontSize(10); anatomyHint.SetDesiredFontSize(12); }
+  if (anatomyHint) { anatomyHint.SetTextWrapping(true); anatomyHint.SetMinFontSize(10); anatomyHint.SetDesiredFontSize(16); }
   TextWidget rosterStatus = TextWidget.Cast(GetRootWidget().FindAnyWidget("RosterStatus"));
-  if (rosterStatus) { rosterStatus.SetTextWrapping(true); rosterStatus.SetMinFontSize(11); rosterStatus.SetDesiredFontSize(13); }
+  if (rosterStatus) { rosterStatus.SetTextWrapping(true); rosterStatus.SetMinFontSize(11); rosterStatus.SetDesiredFontSize(16); }
   GetGame().GetInputManager().AddActionListener("MenuBack", EActionTrigger.DOWN, ClosePanel);
   TextWidget assessmentText = TextWidget.Cast(GetRootWidget().FindAnyWidget("Assessment"));
-  if (assessmentText) { assessmentText.SetMinFontSize(12); assessmentText.SetDesiredFontSize(16); assessmentText.SetTextWrapping(true); }
+  if (assessmentText) { assessmentText.SetMinFontSize(12); assessmentText.SetDesiredFontSize(18); assessmentText.SetTextWrapping(true); }
   TextWidget transportHint=TextWidget.Cast(GetRootWidget().FindAnyWidget("TransportStatus"));
-  if(transportHint){transportHint.SetTextWrapping(true);transportHint.SetMinFontSize(10);transportHint.SetDesiredFontSize(12);}
+  if(transportHint){transportHint.SetTextWrapping(true);transportHint.SetMinFontSize(10);transportHint.SetDesiredFontSize(16);}
   SetText("Assessment", "");
   SetText("RegionLabel", "Select body region");
   for (int i = 0; i < 7; i++)
@@ -127,6 +172,7 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   }
   FillPatients();
   RefreshActions();
+  GetGame().GetWorkspace().SetFocusedWidget(GetRootWidget().FindAnyWidget("TabCirculation"));
   if (Player() && Target()) Player().BCMM_RequestKnownChecks(Target(), m_View);
  }
  override void OnMenuClose()
@@ -134,29 +180,44 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   GetGame().GetInputManager().RemoveActionListener("MenuBack", EActionTrigger.DOWN, ClosePanel);
   foreach (BCMM_PatientRow row : m_RosterRows) row.Release();
   m_RosterRows.Clear();
-  if (s_Open == this) s_Open = null;
+  if (s_Open == this) { if(Player()) Player().BCMM_SelectKit(null,false,m_View); s_Open = null; }
   super.OnMenuClose();
  }
  override void OnMenuUpdate(float tDelta)
  {
   super.OnMenuUpdate(tDelta);
-  // The menu preset owns a context containing the rebindable medical toggle.
+  UpdateGuideVisibility();
+  BCMM_MedicalInput.UpdateMenu(this);
   if (GetGame().GetWorld().GetWorldTime() >= m_PatientRefreshAt)
   {
    FillPatients();
    RefreshFindings();
    RefreshDiagram();
    RefreshSupplies();
+   if(Player()) Player().BCMM_RequestTrainingGuide(m_Target,m_View);
    m_PatientRefreshAt = GetGame().GetWorld().GetWorldTime() + 1000;
+  }
+  if (m_RecordOpen && m_RecordPage==0 && GetGame().GetWorld().GetWorldTime()>=m_RecordRefreshAt && Player())
+  {
+   m_RecordRefreshAt=GetGame().GetWorld().GetWorldTime()+2000;
+   Player().BCMM_RequestRecord(m_Target,m_View,0);
   }
   if (Player())
   {
    bool active = Player().BCMM_HasProcedure();
-   if (active) SetText("TreatmentStatus", Player().BCMM_ProcedureStatus());
+   if (!BCMM_ProcedureHUD.Message().IsEmpty()) SetText("TreatmentStatus", BCMM_ProcedureHUD.Message());
+   else if (Player().BCMM_Burying()) SetText("TreatmentStatus", "Burying casualty");
+   else if (active) SetText("TreatmentStatus", Player().BCMM_ProcedureStatus());
    else
    {
     SCR_CharacterDamageManagerComponent dripStatus;if(Target())dripStatus=SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
-    if(dripStatus && dripStatus.BCMM_FluidLineActive())SetText("TreatmentStatus",string.Format("Drip flowing / %1 mL remaining",Math.Ceil(dripStatus.BCMM_FluidLineRemainingMl())));
+    if (dripStatus && dripStatus.BCMM_FluidLineActive())
+    {
+     string status = "Drip flowing";
+     if (dripStatus.BCMM_FluidLineRegion() != BCMM_BodyRegion.CHEST && dripStatus.BCMM_InCardiacArrest() && !dripStatus.BCMM_CompressionPulse())
+      status = "IV paused / CPR required";
+     SetText("TreatmentStatus",string.Format("%1 / %2 mL remaining",status,Math.Ceil(dripStatus.BCMM_FluidLineRemainingMl())));
+    }
     else SetText("TreatmentStatus", "Ready");
    }
    Widget cancel = GetRootWidget().FindAnyWidget("CancelProcedure");
@@ -167,7 +228,9 @@ class BCMM_MedicalMenu : ChimeraMenuBase
    {
     float width, height;
     panel.GetScreenSize(width, height);
-    FrameSlot.SetSize(fill, GetGame().GetWorkspace().DPIUnscale(width * 0.665 * Player().BCMM_ProcedureProgress()), 8);
+    float progress = Player().BCMM_ProcedureProgress();
+    if (Player().BCMM_Burying()) progress = Player().BCMM_BurialProgress();
+    FrameSlot.SetSize(fill, GetGame().GetWorkspace().DPIUnscale(width * 0.665 * progress), 8);
    }
   }
   for (int row = 0; row < 6; row++)
@@ -182,20 +245,45 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   RefreshTransport();
   UpdateCheckProgress();
  }
+ protected int m_RecordPage;
+ protected bool m_RecordOpen;
+ protected float m_RecordRefreshAt;
+ void ShowRecord(RplId target, int view, int page, string report)
+ {
+  if (!m_RecordOpen || target != m_Target || view != m_View) return;
+  m_RecordPage = page;
+  SetText("RecordText", report);
+ }
+ protected void ToggleRecord()
+ {
+  m_RecordOpen = !m_RecordOpen;
+  GetRootWidget().FindAnyWidget("RecordPanel").SetVisible(m_RecordOpen);
+  m_RecordPage = 0;
+  m_RecordRefreshAt=GetGame().GetWorld().GetWorldTime()+2000;
+  SetText("RecordText", "Loading medical record...");
+  if (m_RecordOpen && Player()) Player().BCMM_RequestRecord(m_Target, m_View, 0);
+ }
+ protected void OlderRecord() { m_RecordRefreshAt=GetGame().GetWorld().GetWorldTime()+2000; Player().BCMM_RequestRecord(m_Target, m_View, m_RecordPage + 1); }
+ protected void NewerRecord() { Player().BCMM_RequestRecord(m_Target, m_View, Math.Max(0, m_RecordPage - 1)); }
  protected void BindAll()
  {
   SCR_ButtonTextComponent b;
-  b = Bind("Close", "CLOSE MENU"); if (b) b.m_OnClicked.Insert(ClosePanel);
-  b = Bind("SwapPatient", "SELF / SWAP"); if (b) b.m_OnClicked.Insert(SwapPatient);
-  b = Bind("MoreActions", "MORE TREATMENTS"); if (b) b.m_OnClicked.Insert(MoreActions);
-  b = Bind("CancelProcedure", "CANCEL TREATMENT"); if (b) b.m_OnClicked.Insert(CancelProcedure);
-  b = Bind("TransportCarry", "CARRY"); if (b) b.m_OnClicked.Insert(TransportCarry);
-  b = Bind("TransportDrag", "DRAG"); if (b) b.m_OnClicked.Insert(TransportDrag);
-  b = Bind("TabCirculation", "CIRCULATION"); if (b) b.m_OnClicked.Insert(TabCirculation);
-  b = Bind("TabAirway", "AIRWAY"); if (b) b.m_OnClicked.Insert(TabAirway);
-  b = Bind("TabSurgery", "SURGERY"); if (b) b.m_OnClicked.Insert(TabSurgery);
-  b = Bind("TabMedication", "MEDICATION"); if (b) b.m_OnClicked.Insert(TabMedication);
-  b = Bind("TabBlood", "FLUIDS"); if (b) b.m_OnClicked.Insert(TabBlood);
+  b = Bind("TabRecord", "Medical record"); if (b) b.m_OnClicked.Insert(ToggleRecord);
+  b = Bind("RecordOlder", "Older"); if (b) b.m_OnClicked.Insert(OlderRecord);
+  b = Bind("RecordNewer", "Newer"); if (b) b.m_OnClicked.Insert(NewerRecord);
+  b = Bind("Close", "Close"); if (b) b.m_OnClicked.Insert(ClosePanel);
+  b = Bind("SwapPatient", "Self / swap"); if (b) b.m_OnClicked.Insert(SwapPatient);
+  b = Bind("MoreActions", "More treatments"); if (b) b.m_OnClicked.Insert(MoreActions);
+  b = Bind("CancelProcedure", "Cancel treatment"); if (b) b.m_OnClicked.Insert(CancelProcedure);
+  b = Bind("UnloadBag", "Unload nearby bag"); if (b) b.m_OnClicked.Insert(UnloadBag);
+  b = Bind("PatientKit", "Patient kit"); if (b) b.m_OnClicked.Insert(OpenPatientKit);
+  b = Bind("TransportCarry", "Carry"); if (b) b.m_OnClicked.Insert(TransportCarry);
+  b = Bind("TransportDrag", "Drag"); if (b) b.m_OnClicked.Insert(TransportDrag);
+  b = Bind("TabCirculation", "Circulation"); if (b) b.m_OnClicked.Insert(TabCirculation);
+  b = Bind("TabAirway", "Respiratory"); if (b) b.m_OnClicked.Insert(TabAirway);
+  b = Bind("TabSurgery", "Advanced"); if (b) b.m_OnClicked.Insert(TabSurgery);
+  b = Bind("TabMedication", "Medication"); if (b) b.m_OnClicked.Insert(TabMedication);
+  b = Bind("TabBlood", "Fluids"); if (b) b.m_OnClicked.Insert(TabBlood);
   b = Bind("Action0", ""); if (b) b.m_OnClicked.Insert(Action0);
   b = Bind("Action1", ""); if (b) b.m_OnClicked.Insert(Action1);
   b = Bind("Action2", ""); if (b) b.m_OnClicked.Insert(Action2);
@@ -228,13 +316,13 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if(!Player())return;
   bool incoming=Player().BCMM_TransportIncoming();int token=Player().BCMM_TransportOfferToken();
   bool active=BCMM_LivingTransport.ForParticipant(Player().GetControlledEntity())!=null;
-  string carry="CARRY";string drag="DRAG";string status="Look at a nearby casualty to request transport.";
+  string carry="Carry";string drag="Drag";string status="Look at a nearby casualty to request transport.";
   bool canCarry=BCMM_LivingTransport.Eligible(Player().GetControlledEntity(),Target(),1);
   bool canDrag=BCMM_LivingTransport.Eligible(Player().GetControlledEntity(),Target(),2);
   string transportName="carry";if(Player().BCMM_TransportOfferMode()==2)transportName="drag";
-  if(incoming){carry="ACCEPT";drag="DECLINE";canCarry=true;canDrag=true;status="Incoming "+transportName+" request. Accept or decline.";}
-  else if(token>0){carry="CANCEL";canCarry=true;canDrag=false;status="Waiting for the other player to accept.";}
-  else if(active){carry="RELEASE";canCarry=true;canDrag=false;status="Transport active. Either participant can release.";}
+  if(incoming){carry="Accept";drag="Decline";canCarry=true;canDrag=true;status="Incoming "+transportName+" request. Accept or decline.";}
+  else if(token>0){carry="Cancel";canCarry=true;canDrag=false;status="Waiting for the other player to accept.";}
+  else if(active){carry="Release";canCarry=true;canDrag=false;status="Transport active. Either participant can release.";}
   else if(canCarry || canDrag)status="Conscious players must accept the request.";
   Bind("TransportCarry",carry);Bind("TransportDrag",drag);SetText("TransportStatus",status);
   Widget c=GetRootWidget().FindAnyWidget("TransportCarry");if(c)c.SetEnabled(canCarry);
@@ -248,12 +336,36 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   else if(Player().BCMM_TransportOfferToken()>0)Player().BCMM_RequestLivingTransport(null,5,Player().BCMM_TransportOfferToken());
   else if(BCMM_LivingTransport.ForParticipant(Player().GetControlledEntity()))Player().BCMM_RequestLivingTransport(null,6);
   else Player().BCMM_RequestLivingTransport(Target(),1);
+  GetGame().GetCallqueue().CallLater(CloseAfterTransportAction);
+ }
+ protected void UnloadBag() { if (Player()) Player().BCMM_RequestNearbyBagUnload(); }
+ protected void OpenPatientKit()
+ {
+  IEntity patient = Target();
+  if (!Player() || !BCMM_TreatmentAccess.CanExamine(Player().GetControlledEntity(), patient)) return;
+  m_PatientKit = !m_PatientKit;
+  UpdateSupplySource();
+ }
+ protected void UpdateSupplySource()
+ {
+  string label = "Patient kit";
+  if (m_PatientKit) label = "MY KIT";
+  SCR_ButtonTextComponent button = SCR_ButtonTextComponent.GetButtonText("PatientKit",GetRootWidget());
+  if (button) button.SetText(label);
+  for (int i=0;i<m_Supplies.Count();i++) m_Supplies[i]=0;
+  RefreshActions();
+  if (Player()) Player().BCMM_SelectKit(Target(),m_PatientKit,m_View);
  }
  protected void TransportDrag()
  {
   if(!Player())return;
   if(Player().BCMM_TransportIncoming())Player().BCMM_RequestLivingTransport(null,4,Player().BCMM_TransportOfferToken());
   else Player().BCMM_RequestLivingTransport(Target(),2);
+  GetGame().GetCallqueue().CallLater(CloseAfterTransportAction);
+ }
+ protected void CloseAfterTransportAction()
+ {
+  if (Current() == this) Close();
  }
  protected void TransportDecline(){TransportDrag();}
  protected bool FindingVisible(int check)
@@ -282,9 +394,13 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if (m_Tab == 3 && monitor && monitor.BCMM_PulseMonitorActive())
   {
    if (!text.IsEmpty()) text += "\n";
-   int pulse = Math.Round(monitor.BCMM_Pulse());
+   int pulse = Math.Round(monitor.BCMM_OximeterPulse());
    int saturation = Math.Round(monitor.BCMM_OxygenSaturation() * 100);
-   text += string.Format("LIVE PULSE OXIMETER\nPulse %1 bpm\nSpO2 %2 percent", pulse, saturation);
+   string pulseName = "Pulse";
+   if (monitor.BCMM_CompressionPulse()) pulseName = "CPR pulse";
+   text += "LIVE PULSE OXIMETER";
+   if (pulse > 0) text += string.Format("\n%1 %2 bpm\nBlood oxygen (SpO2): %3 percent", pulseName, pulse, saturation);
+   else text += "\nNo pulse detected\nBlood oxygen (SpO2): unavailable";
   }
   SetText("Assessment", text);
  }
@@ -328,22 +444,48 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   {
    int flags = 0;
    if (medical) flags = medical.BCMM_RegionVisual(region);
+   int activeColor = 0xFFD94F4F;
+   int treatedColor = 0xFF629ACA;
+   int bloodColor = treatedColor;
+   int boneColor = activeColor;
+   if (flags & 32) bloodColor = activeColor;
+   if (flags & 2) boneColor = treatedColor;
+   DrawInjuryIcon("BloodIcon" + region.ToString(), (flags & 44) != 0, bloodColor);
+   DrawInjuryIcon("BoneIcon" + region.ToString(), (flags & 1) != 0, boneColor);
    string label = "";
    if (flags & 1) label = "F";
    if (flags & 2) label += " S";
    if (flags & 16) label += " TQ";
    if ((flags & 4) && label.IsEmpty()) label = "B";
    if ((flags & 8) && label.IsEmpty()) label = "ST";
+   if (medical)
+   {
+    int gear = medical.BCMM_AppliedEquipment();
+    if (region == BCMM_BodyRegion.CHEST && (gear & 1)) label += " AED";
+    if (region == BCMM_BodyRegion.HEAD && (gear & 64)) label += " O₂";
+    if (region == medical.BCMM_IVRegion() && (gear & 32)) label += " IV";
+    if (medical.BCMM_PulseMonitorActive() && region == medical.BCMM_PulseRegion()) label += " SpO₂";
+   }
    SetText("RegionMarker" + region.ToString(), label);
    TextWidget badge = TextWidget.Cast(GetRootWidget().FindAnyWidget("RegionMarker" + region.ToString()));
    if (badge)
    {
     badge.SetColor(Color.FromInt(0xFF337FBB));
     if (flags & 1) badge.SetColor(Color.FromInt(0xFFCF4949));
-    if (flags & 2) badge.SetColor(Color.FromInt(0xFFB98420));
+    if (flags & 2) badge.SetColor(Color.FromInt(0xFF629ACA));
     if (flags & 16) badge.SetColor(Color.FromInt(0xFF884EA0));
    }
   }
+ }
+ protected void DrawInjuryIcon(string name, bool shown, int color)
+ {
+  Widget icon = GetRootWidget().FindAnyWidget(name);
+  if (!icon) return;
+  icon.SetVisible(shown);
+  if (!shown) return;
+  Widget pixels = icon.FindAnyWidget(name + "Pixels");
+  if (!pixels) return;
+  for (Widget part = pixels.GetChildren(); part; part = part.GetSibling()) part.SetColor(Color.FromInt(color));
  }
  protected string DiagramCaption(int region)
  {
@@ -353,7 +495,8 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if (!medical) return caption;
   int flags = medical.BCMM_RegionVisual(region);
   string status;
-  if (flags & 1) status = "Fracture";
+  if (flags & 32) status = "Active bleeding";
+  if (flags & 1) status += " Fracture";
   if (flags & 2) status += " / Splinted";
   if (flags & 16) status += " / Tourniquet";
   if (status.IsEmpty() && (flags & 4)) status = "Dressed";
@@ -376,10 +519,11 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   }
   if (m_HoverRegion >= 0) SetText("AnatomyHint", DiagramCaption(m_HoverRegion));
   else if (m_Region >= 0) SetText("AnatomyHint", DiagramCaption(m_Region));
-  else SetText("AnatomyHint", "CLICK A BODY PART");
+  else SetText("AnatomyHint", "Select a body part");
  }
  protected bool KnownTreatment(int action)
  {
+  if (action == 36) action = 13;
   int flags;
   if (!m_TreatmentFlags.Find(m_Region, flags)) return false;
   int bit = 1 << (action - 10);
@@ -390,7 +534,7 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if (!m_Actions.IsIndexValid(index)) return false;
   int availabilityAction=m_Actions[index];bool available=m_ActionEnabled[index];
   SCR_CharacterDamageManagerComponent lineStatus;if(Target())lineStatus=SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
-  if(availabilityAction==40+BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE)available=lineStatus && lineStatus.BCMM_FluidLineActive() && lineStatus.BCMM_FluidLineRegion()==m_Region;
+  if(availabilityAction==40+BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE)available=lineStatus && ((lineStatus.BCMM_FluidLineActive() && lineStatus.BCMM_FluidLineRegion()==m_Region) || (!lineStatus.BCMM_FluidLineActive() && BCMM_FluidAttachment.Bag(Target()) && lineStatus.BCMM_IVRegion()==m_Region));
   if(availabilityAction>=40 && BCMM_EquipmentPolicy.IsLineConnection(availabilityAction-40))available=available && lineStatus && !lineStatus.BCMM_FluidLineActive() && (lineStatus.BCMM_AppliedEquipment()&32) && lineStatus.BCMM_IVRegion()==m_Region && BCMM_TreatmentAccess.Setting("continuousFluidLinesEnabled")>0.5;
   if(availabilityAction>=40 && BCMM_EquipmentPolicy.IsInfusion(availabilityAction-40) && lineStatus && lineStatus.BCMM_FluidLineActive())available=false;
   if(availabilityAction>=40 && lineStatus && lineStatus.BCMM_WaterLoadingWithheld())
@@ -403,17 +547,21 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   if (m_Actions[index] == 17) return true;
   if (m_CheckActive) return false;
   if (m_Actions[index] < 10) return Player() && BCMM_TreatmentAccess.CanExamine(Player().GetControlledEntity(), Target());
-  if (m_Actions[index] >= 10 && m_Actions[index] <= 15 && !KnownTreatment(m_Actions[index])) return false;
+  if (((m_Actions[index] >= 10 && m_Actions[index] <= 15) || m_Actions[index] == 36) && !KnownTreatment(m_Actions[index])) return false;
   if (!Player() || Player().BCMM_HasProcedure()) return false;
   ChimeraCharacter actor = ChimeraCharacter.Cast(Player().GetControlledEntity());
   if (!actor || actor.GetCharacterController().IsUsingItem()) return false;
-  int action = m_Actions[index];
-  if (action >= 12 && action <= 15 && !BCMM_MedicRole.Allows(actor, "medicOnlySurgery")) return false;
-  if (action >= 20 && action <= 25 && !BCMM_MedicRole.Allows(actor, "medicOnlyMedication")) return false;
+  return BCMM_TreatmentAccess.CanReach(Player().GetControlledEntity(), Target());
+ }
+ protected bool RoleAllows(IEntity actor, int action)
+ {
+  if (((action >= 12 && action <= 15) || action == 36) && !BCMM_MedicRole.Allows(actor, "medicOnlySurgery")) return false;
+  if (action >= 20 && action <= 26 && !BCMM_MedicRole.Allows(actor, "medicOnlyMedication")) return false;
   if (action==25 && !BCMM_MedicRole.Allows(actor,"fentanylMedicOnly")) return false;
   if (action == 23 && !BCMM_MedicRole.Allows(actor, "txaMedicOnly")) return false;
+  if (action >= 100 && action < 140) return BCMM_MedicRole.EquipmentAllowed(actor, action - 100);
   if (action >= 40 && !BCMM_MedicRole.EquipmentAllowed(actor, action - 40)) return false;
-  return BCMM_TreatmentAccess.CanReach(Player().GetControlledEntity(), Target());
+  return true;
  }
  protected void MoreActions()
  {
@@ -424,6 +572,7 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  protected void SelectTab(int tab)
  {
   if (tab != 1 && tab != 3 && tab != 5 && tab != 6 && tab != 7) return;
+  if (m_RecordOpen) ToggleRecord();
   m_Tab = tab;
   RefreshFindings();
   m_ActionPage = 0;
@@ -442,19 +591,24 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  }
  protected bool ActionInTab(int action)
  {
+  if (action >= 100 && action < 140) return ActionInTab(40 + action - 100);
   if (action == 1 || action == 4 || action == 10 || action == 16 || action == 17) return m_Tab == 3 && (action != 4 || BCMM_ClinicalChecks.Supports(m_Region, 4)) && ((action != 16 && action != 17) || m_Region == BCMM_BodyRegion.CHEST);
+  if (action >= 31 && action <= 33) return m_Tab == 1 && m_Region == BCMM_BodyRegion.CHEST;
   if (action == 2) return m_Tab == 1 && m_Region == BCMM_BodyRegion.HEAD;
   if (action == 3) return m_Tab == 1 && m_Region == BCMM_BodyRegion.CHEST;
-  if (action == 9 || (action >= 11 && action <= 15)) return m_Tab == 7;
-  if (action == 6 || action == 7 || (action >= 20 && action <= 25)) return m_Tab == 5;
+  if (action == 34 || action == 35) return m_Tab == 3;
+  if (action == 37) return m_Tab == 3 && m_Region >= BCMM_BodyRegion.LEFT_ARM;
+  if (action == 30) return m_Tab == 7 && (m_Region == BCMM_BodyRegion.LEFT_LEG || m_Region == BCMM_BodyRegion.RIGHT_LEG);
+  if (action == 9 || action == 36 || (action >= 11 && action <= 15)) return m_Tab == 7;
+  if (action == 6 || action == 7 || (action >= 20 && action <= 26)) return m_Tab == 5;
   if (action == 5) return m_Tab == 6;
-  if (action >= 40 && action <= 40 + BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE)
+  if (action >= 40 && action <= 40 + BCMM_EquipmentProcedure.INSERT_IO)
   {
    int equipment = action - 40;
    if (equipment == BCMM_EquipmentProcedure.PULSE_OXIMETER) return m_Tab == 3 && (m_Region == BCMM_BodyRegion.LEFT_ARM || m_Region == BCMM_BodyRegion.RIGHT_ARM);
    if (equipment==BCMM_EquipmentProcedure.CONNECT_OXYGEN || equipment==BCMM_EquipmentProcedure.DISCONNECT_OXYGEN) return m_Tab==1 && m_Region==BCMM_BodyRegion.HEAD;
    if (equipment == BCMM_EquipmentProcedure.INSERT_AIRWAY || equipment == BCMM_EquipmentProcedure.SUCTION) return m_Tab == 1 && m_Region == BCMM_BodyRegion.HEAD;
-   if (BCMM_EquipmentPolicy.IsLineConnection(equipment) || equipment==BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE || equipment == BCMM_EquipmentProcedure.INSERT_IV || BCMM_EquipmentPolicy.IsInfusion(equipment)) return m_Tab == 6 && m_Region >= BCMM_BodyRegion.LEFT_ARM;
+   if (BCMM_EquipmentPolicy.IsLineConnection(equipment) || equipment==BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE || equipment == BCMM_EquipmentProcedure.INSERT_IV || equipment == BCMM_EquipmentProcedure.INSERT_IO || BCMM_EquipmentPolicy.IsInfusion(equipment)) return m_Tab == 6 && BCMM_EquipmentPolicy.IsAccessRegion(m_Region);
    if (equipment == BCMM_EquipmentProcedure.APPLY_PADS || equipment == BCMM_EquipmentProcedure.ANALYSE || equipment == BCMM_EquipmentProcedure.SHOCK || equipment == BCMM_EquipmentProcedure.MONITOR) return m_Tab == 3 && m_Region == BCMM_BodyRegion.CHEST;
    return m_Tab == 1 && m_Region == BCMM_BodyRegion.CHEST;
   }
@@ -493,7 +647,8 @@ class BCMM_MedicalMenu : ChimeraMenuBase
    AddAction(1, "Check bleeding");
    if (BCMM_ClinicalChecks.Supports(m_Region, 4)) AddAction(4, "Check pulse / heart rate");
    if (m_Region == BCMM_BodyRegion.LEFT_ARM || m_Region == BCMM_BodyRegion.RIGHT_ARM) EquipmentAction(BCMM_EquipmentProcedure.PULSE_OXIMETER);
-   AddAction(10, "Bandage / " + m_Supplies[0].ToString() + " remaining", m_Supplies[0] > 0);
+   if (m_Region >= BCMM_BodyRegion.LEFT_ARM) AddAction(37, "Apply tourniquet");
+   AddAction(10, "Bandage (" + m_Supplies[0].ToString() + ")", m_Supplies[0] > 0);
    if (m_Region == BCMM_BodyRegion.CHEST)
    {
     EquipmentAction(BCMM_EquipmentProcedure.APPLY_PADS);
@@ -528,12 +683,17 @@ class BCMM_MedicalMenu : ChimeraMenuBase
    AddAction(9, "Examine injury");
    if (m_Region == BCMM_BodyRegion.LEFT_LEG || m_Region == BCMM_BodyRegion.RIGHT_LEG)
    {
-    AddAction(11, "Apply splint / " + m_Supplies[1].ToString(), m_Supplies[1] > 0);
-    AddAction(14, "Definitive fracture surgery", m_Supplies[2] > 0);
+    SCR_CharacterDamageManagerComponent limbState;
+    if (Target()) limbState = SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
+    if (limbState && (limbState.BCMM_RegionVisual(m_Region) & 2)) AddAction(30, "Remove splint");
+    else AddAction(11, "Apply splint (" + m_Supplies[1].ToString() + ")", m_Supplies[1] > 0);
+    AddAction(14, string.Format("Definitive fracture surgery (%1)", m_Supplies[2]), m_Supplies[2] > 0);
    }
-   AddAction(12, "Explore / remove projectile", m_Supplies[2] > 0);
-   AddAction(13, "Suture wound / " + m_Supplies[3].ToString(), m_Supplies[3] > 0);
-   if (m_Region <= BCMM_BodyRegion.ABDOMEN) AddAction(15, "Repair internal bleeding", m_Supplies[2] > 0);
+   if (m_Region==BCMM_BodyRegion.LEFT_ARM || m_Region==BCMM_BodyRegion.RIGHT_ARM) AddAction(14, string.Format("Definitive fracture surgery (%1)",m_Supplies[2]),m_Supplies[2]>0);
+   AddAction(12, string.Format("Explore / remove projectile (%1)", m_Supplies[2]), m_Supplies[2] > 0);
+   AddAction(13, "Suture wound (" + m_Supplies[3].ToString() + ")", m_Supplies[3] > 0);
+   AddAction(36, "Suture all wounds on this body part", m_Supplies[3] > 0);
+   AddAction(15, string.Format("Repair internal bleeding (%1)", m_Supplies[2]), m_Supplies[2] > 0);
   }
   if (m_Tab == 5)
   {
@@ -541,25 +701,38 @@ class BCMM_MedicalMenu : ChimeraMenuBase
    AddAction(7, "Check medication record");
    if (m_Region >= BCMM_BodyRegion.LEFT_ARM || m_Region==BCMM_BodyRegion.HEAD)
     for (int medication = 0; medication < BCMM_SupplyCatalog.MEDICATION_COUNT; medication++)
-     if((medication==BCMM_MedicationKind.PARACETAMOL && m_Region==BCMM_BodyRegion.HEAD) || (medication!=BCMM_MedicationKind.PARACETAMOL && m_Region>=BCMM_BodyRegion.LEFT_ARM)) AddAction(20 + medication, BCMM_Pharmacology.Name(medication) + " / " + m_Supplies[4 + medication].ToString(), m_Supplies[4 + medication] > 0);
+     if((medication==BCMM_MedicationKind.PARACETAMOL && m_Region==BCMM_BodyRegion.HEAD) || (medication!=BCMM_MedicationKind.PARACETAMOL && m_Region>=BCMM_BodyRegion.LEFT_ARM)) AddAction(20 + medication, BCMM_Pharmacology.Name(medication) + " (" + m_Supplies[4 + medication].ToString() + ")", m_Supplies[4 + medication] > 0);
   }
   if (m_Tab == 6)
   {
    AddAction(5, "Assess circulation / fluid loss");
-   if (m_Region >= BCMM_BodyRegion.LEFT_ARM)
+   if (BCMM_EquipmentPolicy.IsAccessRegion(m_Region))
    {
-    EquipmentAction(BCMM_EquipmentProcedure.INSERT_IV);
-    EquipmentAction(BCMM_EquipmentProcedure.INFUSE);
-    EquipmentAction(BCMM_EquipmentProcedure.INFUSE_SALINE);
-    EquipmentAction(BCMM_EquipmentProcedure.INFUSE_PLASMA);
+    if (m_Region == BCMM_BodyRegion.CHEST) EquipmentAction(BCMM_EquipmentProcedure.INSERT_IO);
+    else EquipmentAction(BCMM_EquipmentProcedure.INSERT_IV);
     if(BCMM_TreatmentAccess.Setting("continuousFluidLinesEnabled")>0.5)
     {
      EquipmentAction(BCMM_EquipmentProcedure.CONNECT_WHOLE_BLOOD_LINE);
      EquipmentAction(BCMM_EquipmentProcedure.CONNECT_SALINE_LINE);
      EquipmentAction(BCMM_EquipmentProcedure.CONNECT_PLASMA_LINE);
     }
+    else
+    {
+     EquipmentAction(BCMM_EquipmentProcedure.INFUSE);
+     EquipmentAction(BCMM_EquipmentProcedure.INFUSE_SALINE);
+     EquipmentAction(BCMM_EquipmentProcedure.INFUSE_PLASMA);
+    }
     EquipmentAction(BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE);
    }
+  }
+  ChimeraCharacter casualty = ChimeraCharacter.Cast(Target());
+  SCR_CharacterDamageManagerComponent site;
+  if (Target()) site=SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
+  if (ActionInTab(35) && site && (site.BCMM_RegionVisual(m_Region) & 16)) AddAction(35,"Remove tourniquet");
+  if (ActionInTab(34) && site && (site.BCMM_RegionVisual(m_Region) & 4)) AddAction(34,"Remove dressing");
+  if (ActionInTab(31) && casualty && casualty.GetCharacterController().IsUnconscious() && !BCMM_StretcherComponent.OnAnotherStretcher(casualty))
+  {
+   AddAction(31, "Position on back"); AddAction(32, "Left recovery position"); AddAction(33, "Right recovery position");
   }
   DrawActions();
  }
@@ -572,20 +745,46 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  {
   int kind = BCMM_EquipmentPolicy.Kind(action);
   if (kind < 0) return;
+  SCR_CharacterDamageManagerComponent pulseState;
+  if (Target()) pulseState = SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
+  int applied;
+  if (pulseState) applied = pulseState.BCMM_AppliedEquipment();
+  string removal;
+  switch (action)
+  {
+   case BCMM_EquipmentProcedure.APPLY_PADS: if (applied & 1) removal = "Remove AED pads"; break;
+   case BCMM_EquipmentProcedure.NCD_LEFT: if (applied & 1024) removal = "Remove left decompression needle"; break;
+   case BCMM_EquipmentProcedure.NCD_RIGHT: if (applied & 2048) removal = "Remove right decompression needle"; break;
+   case BCMM_EquipmentProcedure.SEAL_LEFT: if (applied & 2) removal = "Remove left chest seal"; break;
+   case BCMM_EquipmentProcedure.SEAL_RIGHT: if (applied & 4) removal = "Remove right chest seal"; break;
+   case BCMM_EquipmentProcedure.INSERT_IO: if ((applied & 32) && pulseState.BCMM_IVRegion() == m_Region) removal = "Remove Fast IO"; break;
+   case BCMM_EquipmentProcedure.INSERT_IV: if ((applied & 32) && pulseState.BCMM_IVRegion() == m_Region) removal = "Remove cannula"; break;
+   case BCMM_EquipmentProcedure.INSERT_AIRWAY: if (applied & 128) removal = "Remove airway adjunct"; break;
+   case BCMM_EquipmentProcedure.DRAIN_LEFT: if (applied & 256) removal = "Remove left chest drain"; break;
+   case BCMM_EquipmentProcedure.DRAIN_RIGHT: if (applied & 512) removal = "Remove right chest drain"; break;
+  }
+  if (!removal.IsEmpty()) { AddAction(100 + action, removal); return; }
+  if ((action == BCMM_EquipmentProcedure.INSERT_IV || action == BCMM_EquipmentProcedure.INSERT_IO) && (applied & 32)) return;
+  if (action == BCMM_EquipmentProcedure.PULSE_OXIMETER && pulseState && pulseState.BCMM_PulseMonitorActive())
+  {
+   AddAction(100 + action, "Remove pulse oximeter"); return;
+  }
   if(action==BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE)
   {
    SCR_CharacterDamageManagerComponent lineMedical;if(Target())lineMedical=SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
-   AddAction(40+action,BCMM_EquipmentPolicy.Name(action),lineMedical && lineMedical.BCMM_FluidLineActive() && lineMedical.BCMM_FluidLineRegion()==m_Region);return;
+   bool removable=lineMedical && ((lineMedical.BCMM_FluidLineActive() && lineMedical.BCMM_FluidLineRegion()==m_Region) || (!lineMedical.BCMM_FluidLineActive() && BCMM_FluidAttachment.Bag(Target()) && lineMedical.BCMM_IVRegion()==m_Region));
+   AddAction(40+action,BCMM_EquipmentPolicy.Name(action),removable);return;
   }
   if(action==BCMM_EquipmentProcedure.DISCONNECT_OXYGEN)
   {
    SCR_CharacterDamageManagerComponent medical;if(Target())medical=SCR_CharacterDamageManagerComponent.Cast(Target().FindComponent(SCR_CharacterDamageManagerComponent));
    AddAction(40+action,BCMM_EquipmentPolicy.Name(action),medical && (medical.BCMM_AppliedEquipment() & 64)!=0);return;
   }
-  string label=BCMM_EquipmentPolicy.Name(action)+" / "+m_Supplies[BCMM_SupplyCatalog.EQUIPMENT_OFFSET+kind].ToString();
+  string label=BCMM_EquipmentPolicy.Name(action)+" ("+m_Supplies[BCMM_SupplyCatalog.EQUIPMENT_OFFSET+kind].ToString() + ")";
   if(BCMM_EquipmentPolicy.IsInfusion(action) || BCMM_EquipmentPolicy.IsLineConnection(action))
   {
    IEntity actor;if(GetGame().GetPlayerController())actor=GetGame().GetPlayerController().GetControlledEntity();
+   if (m_PatientKit) actor=Target();
    IEntity bag=BCMM_EquipmentTreatment.FindEquipment(actor,kind);
    BCMM_EquipmentItemComponent source;if(bag)source=BCMM_EquipmentItemComponent.Cast(bag.FindComponent(BCMM_EquipmentItemComponent));
    if(source)label+=" / "+Math.Ceil(source.FluidRemainingMl()).ToString()+" mL in next bag";
@@ -594,37 +793,54 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  }
  void CheckBreathing() { SelectTab(1); RunAction(3); }
  void CheckPulse() { SelectTab(3); RunAction(4); }
- void UseEquipment(int action) { if (action >= 0 && action <= BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE) RunAction(40 + action); }
+ void UseEquipment(int action) { if (action >= 0 && action <= BCMM_EquipmentProcedure.INSERT_IO) RunAction(40 + action); }
  void CheckPain() { SelectTab(5); RunAction(6); }
  void CheckMedication() { SelectTab(5); RunAction(7); }
- void AdministerMedication(int kind) { if (kind >= 0 && kind <= BCMM_MedicationKind.FENTANYL) RunAction(20 + kind); }
+ void AdministerMedication(int kind) { if (kind >= 0 && kind <= BCMM_MedicationKind.SEDATIVE) RunAction(20 + kind); }
  void CheckBleeding() { SelectTab(3); RunAction(1); }
  void BandageSelectedRegion() { RunAction(10); }
  protected void RunAction(int action)
  {
   SCR_PlayerController player = Player();
   if (!player || m_Region < 0 || !Target() || !ActionInTab(action)) return;
+  if (!RoleAllows(player.GetControlledEntity(), action)) { BCMM_ProcedureHUD.Notify("This action requires a medic."); return; }
+  if (action >= 10) BCMM_TreatmentAccess.LowerWeapon(ChimeraCharacter.Cast(player.GetControlledEntity()));
   if ((action >= 1 && action <= 7) || action == 9)
   {
    SetText("RegionLabel", BCMM_ClinicalChecks.RegionName(m_Region) + " / checking...");
    player.BCMM_RequestClinicalCheck(Target(), m_Region, action, m_View);
    return;
   }
-  if (action >= 40 && action <= 40 + BCMM_EquipmentProcedure.DISCONNECT_FLUID_LINE) { player.BCMM_RequestEquipment(Target(), action - 40, m_Region, m_View); return; }
-  if (action >= 20 && action <= 25) { player.BCMM_RequestMedication(Target(), action - 20); return; }
+  if (action == 37) { player.BCMM_RequestBandage(Target(),m_Region,true); return; }
+  if (action == 35) { player.BCMM_RequestDressingRemoval(Target(),m_Region,true); return; }
+  if (action == 34) { player.BCMM_RequestDressingRemoval(Target(),m_Region); return; }
+  if (action == 30) { player.BCMM_RequestSplintRemoval(Target(), m_Region); return; }
+  if (action >= 31 && action <= 33)
+  {
+   int pose = 1;
+   if (action == 32) pose = 4;
+   if (action == 33) pose = 5;
+   player.BCMM_RequestPosition(Target(), pose); return;
+  }
+  if (action >= 100 && action < 140) { player.BCMM_RequestRemoval(Target(), action - 100, m_Region); return; }
+  if (action >= 40 && action <= 40 + BCMM_EquipmentProcedure.INSERT_IO) { player.BCMM_RequestEquipment(Target(), action - 40, m_Region, m_View); return; }
+  if (action >= 20 && action <= 26) { player.BCMM_RequestMedication(Target(), action - 20); return; }
   if (action >= 10 && action <= 15 && !KnownTreatment(action)) return;
-  if (action == 10) { player.BCMM_RequestBandage(Target(), m_Region); m_TreatmentFlags.Set(m_Region, 0); RefreshActions(); return; }
+  if (action == 10) { player.BCMM_RequestBandage(Target(), m_Region); return; }
   if (action == 11) player.BCMM_RequestSplint(Target(), m_Region == BCMM_BodyRegion.LEFT_LEG);
   if (action == 12) player.BCMM_RequestSurgery(Target(), BCMM_SurgicalProcedure.EXTRACT_PROJECTILE, m_Region);
+  if (action == 36) player.BCMM_RequestSurgery(Target(), BCMM_SurgicalProcedure.SUTURE_ALL, m_Region);
   if (action == 13) player.BCMM_RequestSurgery(Target(), BCMM_SurgicalProcedure.SUTURE, m_Region);
   if (action == 14)
   {
    BCMM_SurgicalProcedure procedure = BCMM_SurgicalProcedure.REPAIR_RIGHT_LEG;
    if (m_Region == BCMM_BodyRegion.LEFT_LEG) procedure = BCMM_SurgicalProcedure.REPAIR_LEFT_LEG;
+   if (m_Region == BCMM_BodyRegion.LEFT_ARM) procedure = BCMM_SurgicalProcedure.REPAIR_LEFT_ARM;
+   if (m_Region == BCMM_BodyRegion.RIGHT_ARM) procedure = BCMM_SurgicalProcedure.REPAIR_RIGHT_ARM;
    player.BCMM_RequestSurgery(Target(), procedure, m_Region);
   }
   if (action == 15) player.BCMM_RequestSurgery(Target(), BCMM_SurgicalProcedure.REPAIR_INTERNAL, m_Region);
-  if (action >= 11 && action <= 15) { m_TreatmentFlags.Set(m_Region, 0); RefreshActions(); }
+
   if (action == 16) player.BCMM_RequestCPR(Target());
   if (action == 17) player.BCMM_StopCPR();
  }
@@ -667,7 +883,7 @@ class BCMM_MedicalMenu : ChimeraMenuBase
   Widget status = GetRootWidget().FindAnyWidget("RosterStatus");
   if (status) status.SetVisible(discovered.IsEmpty());
   if (SCR_CompartmentAccessComponent.GetVehicleIn(Player().GetControlledEntity())) SetText("RosterStatus", "No other occupants.");
-  else SetText("RosterStatus", "Look at a patient and press H. Vehicle occupants appear here.");
+  else SetText("RosterStatus", "Look at a patient and use Toggle medical interface. Vehicle occupants appear here.");
   if (changed)
   {
    foreach (BCMM_PatientRow old : m_RosterRows) { old.Release(); if (old.Root) old.Root.RemoveFromHierarchy(); }
@@ -702,10 +918,14 @@ class BCMM_MedicalMenu : ChimeraMenuBase
  protected void SelectTarget(IEntity patient)
  {
   if (!Player() || !BCMM_TreatmentAccess.CanExamine(Player().GetControlledEntity(), patient)) return;
+  if (m_RecordOpen) ToggleRecord();
   m_Target = BCMM_BodyBagComponent.Id(patient);
+  m_GuideAvailable = false;
+  UpdateGuideVisibility();
   if (patient != Player().GetControlledEntity()) m_SwapTarget = m_Target;
   m_View = ++s_NextView; m_Region = -1; m_ActionPage = 0; m_CheckActive = false;
   m_Findings.Clear(); m_TreatmentFlags.Clear();
+  m_PatientKit=false; UpdateSupplySource();
   Player().BCMM_RequestKnownChecks(patient, m_View);
   SetText("Assessment", ""); SetText("RegionLabel", "Select body region");
   for (int i = 0; i < 7; i++)

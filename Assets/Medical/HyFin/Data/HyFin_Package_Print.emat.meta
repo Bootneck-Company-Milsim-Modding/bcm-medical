@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{2F396CA6C5B82E79}Assets/Medical/HyFin/Data/HyFin_Package_Print.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

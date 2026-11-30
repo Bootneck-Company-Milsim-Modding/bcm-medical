@@ -10,3 +10,4 @@ The user requires publishing directly from the main BCM Medical project in this 
 - Git ignore rules do not establish Workshop packaging exclusions. Verify the generated upload itself.
 - Record the verified package size, identity and any material remaining compatibility limitations. Keep validation evidence outside the addon.
 - When the user is actively publishing, avoid changing runtime files or interfering with their publishing session.
+- When verifying medical menu input, check the visible cursor and use the mouse to select a tab and a body region in a local game client. Also verify opening, closing and returning input to gameplay. Report any physical input check that could not be performed.

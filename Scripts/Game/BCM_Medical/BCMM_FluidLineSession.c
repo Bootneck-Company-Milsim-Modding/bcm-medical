@@ -6,6 +6,9 @@ class BCMM_FluidLineSession
  };
  protected IEntity m_Patient;
  protected IEntity m_Source;
+ protected IEntity m_Supplier;
+ IEntity Supplier(){return m_Supplier;}
+ IEntity Source(){return m_Source;}
  protected ref BCMM_Patient m_Model;
  protected int m_AccessRegion;
  float RemainingMl()
@@ -56,7 +59,7 @@ class BCMM_FluidLineSession
   }
   return false;
  }
- static bool Start(IEntity patient,IEntity source,int region)
+ static bool Start(IEntity patient,IEntity source,int region,IEntity supplier=null)
  {
   if(!Replication.IsServer() || !patient || !source || ForPatient(patient) || UsesSource(source))
   {
@@ -65,6 +68,7 @@ class BCMM_FluidLineSession
   BCMM_FluidLineSession line=new BCMM_FluidLineSession();
   line.m_Patient=patient;
   line.m_Source=source;
+  line.m_Supplier=supplier;
   line.m_AccessRegion=region;
   SCR_CharacterDamageManagerComponent medical=SCR_CharacterDamageManagerComponent.Cast(patient.FindComponent(SCR_CharacterDamageManagerComponent));
   if(!medical)
@@ -89,9 +93,11 @@ class BCMM_FluidLineSession
    return false;
   }
   SCR_CharacterDamageManagerComponent medical=SCR_CharacterDamageManagerComponent.Cast(m_Patient.FindComponent(SCR_CharacterDamageManagerComponent));
-  InventoryStorageManagerComponent inventory=InventoryStorageManagerComponent.Cast(m_Patient.FindComponent(InventoryStorageManagerComponent));
+  IEntity sourceOwner=m_Patient;if(m_Supplier)sourceOwner=m_Supplier;
+  InventoryStorageManagerComponent inventory=InventoryStorageManagerComponent.Cast(sourceOwner.FindComponent(InventoryStorageManagerComponent));
+  if(m_Supplier && !BCMM_TreatmentAccess.CanReach(m_Supplier,m_Patient))return false;
   BCMM_EquipmentItemComponent source=BCMM_EquipmentItemComponent.Cast(m_Source.FindComponent(BCMM_EquipmentItemComponent));
-  if(!medical || medical.IsDestroyed() || !medical.GetBloodHitZone() || medical.BCMM_GetPatient()!=m_Model || !m_Model || m_Model.Terminal || !inventory || !inventory.Contains(m_Source) || !source || !source.IsFluidBag() || source.FluidRemainingMl()<=0.05 || !m_Model.Equipment.VascularAccess || m_AccessRegion<BCMM_BodyRegion.LEFT_ARM || m_AccessRegion>BCMM_BodyRegion.RIGHT_LEG || m_Model.Equipment.VascularAccessRegion!=m_AccessRegion)
+  if(!medical || medical.IsDestroyed() || !medical.GetBloodHitZone() || medical.BCMM_GetPatient()!=m_Model || !m_Model || m_Model.Terminal || !inventory || !inventory.Contains(m_Source) || !source || !source.IsFluidBag() || source.FluidRemainingMl()<=0.05 || !m_Model.Equipment.VascularAccess || !BCMM_EquipmentPolicy.IsAccessRegion(m_AccessRegion) || m_Model.Equipment.VascularAccessRegion!=m_AccessRegion)
   {
    return false;
   }
@@ -113,8 +119,13 @@ class BCMM_FluidLineSession
   float now=GetGame().GetWorld().GetWorldTime()*0.001;
   float elapsed=Math.Clamp(now-m_LastTick,0,1);
   m_LastTick=now;
+  if (!BCMM_EquipmentState.CanDeliverVascularFluid(m_Model, m_AccessRegion))
+  {
+   GetGame().GetCallqueue().CallLater(Update,250);
+   return;
+  }
   BCMM_EquipmentItemComponent source=BCMM_EquipmentItemComponent.Cast(m_Source.FindComponent(BCMM_EquipmentItemComponent));
-  float duration=BCMM_TreatmentAccess.Setting("fluidInfusionSeconds");
+  float duration=source.FullInfusionSeconds(m_AccessRegion);
   if(!(duration>0) || source.FluidCapacityMl()<=0)
   {
    Stop();

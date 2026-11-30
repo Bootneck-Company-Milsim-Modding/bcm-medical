@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{08E378F55DCC4D5C}Assets/Medical/FoldedStretcher/BCMM_FoldedStretcher.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{3CCDCFC719C34913}" {
+     SourceMaterial "BCMM_FieldStretcher_M0"
+     AssignedMaterial "{C0A8067FB9B61F69}Assets/Medical/FieldStretcher/Data/FieldStretcher_0.emat"
+    }
+    MaterialAssignClass "{C7FF78F964934601}" {
+     SourceMaterial "BCMM_FoldedWebbing"
+     AssignedMaterial "{F95A7DEB383842A7}Assets/Medical/FoldedStretcher/Data/Webbing.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_FoldedStretcher {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_FoldedStretcher {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

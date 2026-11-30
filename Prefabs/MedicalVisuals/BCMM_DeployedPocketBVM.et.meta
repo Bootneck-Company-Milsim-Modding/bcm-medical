@@ -1,0 +1,2 @@
+MetaFileClass { Name "{77627F5E75884EF7}Prefabs/MedicalVisuals/BCMM_DeployedPocketBVM.et" Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} } }
+

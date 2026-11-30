@@ -1,0 +1,1 @@
+MetaFileClass { Name "{67BC1170BA800011}Prefabs/MedicalVisuals/BCMM_FlatChestSeal.et" Configurations { EntityTemplateResourceClass PC {} EntityTemplateResourceClass HEADLESS : PC {} } }

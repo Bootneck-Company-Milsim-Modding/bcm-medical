@@ -12,12 +12,12 @@ GenericEntity : "{A81F501D3EF6F38E}Prefabs/Items/Medicine/FieldDressing_01/Field
     }
     ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
      DimensionScaler 1
-     Weight 0.4
+     Weight 0.3
      SizeSetupStrategy Manual
-     ItemDimensions 10 7 4
-     ItemVolume 300
+     ItemDimensions 6.446 4.512 2.578
+     ItemVolume 75
     }
-    CustomAttributes { PreviewRenderAttributes "{6098B9508619B4D0}" { CameraPreset Top CameraDistanceToItem 0.304 CameraOffset 0 0 0 ItemRenderRotation 0 0 0 FOV 35 AspectRatio 1 } }
+    CustomAttributes { PreviewRenderAttributes "{6098B9508619B4D0}" { CameraPreset Top CameraDistanceToItem 0.33 CameraOffset 0 0 0 ItemRenderRotation 0 0 180 FOV 35 AspectRatio 1 } }
     CommonItemType "EQUIPMENT"
    }
   }

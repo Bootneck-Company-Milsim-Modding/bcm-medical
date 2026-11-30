@@ -7,7 +7,7 @@ GenericEntity : "{6AB4B3F3FD216011}Prefabs/Items/BCMM_FieldSurgeryStation.et" {
     Description "#BCMM-FieldSurgeryStationDescription"
     m_Image "{6AB4B3F3FD21A101}UI/Textures/EditorPreviews/Auto/Items/E_BCMM_FieldSurgeryStation.edds"
     m_aAuthoredLabels {
-     TRAIT_MEDICAL
+     BCMM_CONTENT TRAIT_MEDICAL
     }
     m_aAutoLabels {
      ENTITYTYPE_OBJECT SIZE_S

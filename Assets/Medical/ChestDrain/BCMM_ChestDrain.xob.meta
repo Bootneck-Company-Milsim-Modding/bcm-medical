@@ -1,0 +1,47 @@
+MetaFileClass {
+ Name "{1D6AB558804442DB}Assets/Medical/ChestDrain/BCMM_ChestDrain.xob"
+ Configurations {
+  FBXResourceClass PC {
+   MaterialAssigns {
+    MaterialAssignClass "{D8144C95F35F402A}" {
+     SourceMaterial "BCMM_ChestDrain_M0"
+     AssignedMaterial "{D4C43E3AFEC14BD8}Assets/Medical/ChestDrain/Data/BCMM_ChestDrain_M0.emat"
+    }
+    MaterialAssignClass "{0522C358FA65477F}" {
+     SourceMaterial "BCMM_ChestDrain_M1"
+     AssignedMaterial "{7A5F2D494D224DC7}Assets/Medical/ChestDrain/Data/BCMM_ChestDrain_M1.emat"
+    }
+    MaterialAssignClass "{11DEB4B6897A4EA5}" {
+     SourceMaterial "BCMM_ChestDrain_M2"
+     AssignedMaterial "{7275103D79E14363}Assets/Medical/ChestDrain/Data/BCMM_ChestDrain_M2.emat"
+    }
+   }
+   MeshParams {
+    MeshParam BCMM_ChestDrain {
+    }
+   }
+   GeometryParams {
+    GeometryParam UBX_BCMM_ChestDrain {
+     SurfaceProperties {
+      "{13581C35484F3000}Common/Materials/Game/fabric.gamemat"
+     }
+     Mass 0.1
+     Margin 0.001
+    }
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "4.5.9 LTS"
+  }
+  FBXResourceClass HEADLESS : PC {
+  }
+  FBXResourceClass XBOX_ONE : PC {
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+  }
+  FBXResourceClass PS4 : PC {
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

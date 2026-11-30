@@ -134,7 +134,9 @@ modded class BCMM_CharacterClinicalSerializer
   }
   BCMM_FluidLineSession line=BCMM_FluidLineSession.ForPatient(owner);
   BCMM_SavedFluidLine state;
-  if(line)
+  // A medic-held line is a live proximity connection, not patient-owned storage.
+  // On world reload it is disconnected; the supplier retains the finite bag.
+  if(line && !line.Supplier())
   {
    state=line.SaveBinding(GetSystem());
    if(!state)

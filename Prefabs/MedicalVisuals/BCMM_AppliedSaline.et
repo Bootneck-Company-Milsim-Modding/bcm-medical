@@ -1,0 +1,5 @@
+GenericEntity {
+ components {
+  MeshObject { Object "{E6E83E5ED49B9DE5}Assets/Items/Medicine/SalineBag_01/SalineBag_US_01/SalineBag_US_01.xob" }
+ }
+}
