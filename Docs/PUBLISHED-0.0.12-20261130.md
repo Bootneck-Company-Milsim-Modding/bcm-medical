@@ -37,3 +37,5 @@ Local evidence root: C:/Users/ruanb/Downloads/Fast IO/BCM-Medical-Release-202611
 - accepted-local-cases.json, accepted-network-cases.json and packed-20261130-113130/summary.json: scoped accepted tests.
 
 The main Workbench project path and GUID are unchanged. The old three-file candidate ZIP is retained as validation history, not represented as the actual publisher bundle.
+
+Current follow-up: [2 December owner acceptance and presentation review](ACCEPTANCE-AND-PRESENTATION-20261202.md) records successful owner-tested H/Escape, CPR and bag interactions. Earlier automated observations above remain historical. Operation testing is deferred by the owner; current asset evidence is accepted without changing third-party terms.

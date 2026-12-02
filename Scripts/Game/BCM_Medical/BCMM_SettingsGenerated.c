@@ -244,7 +244,7 @@ definitions.Insert(new BCMM_SettingDefinition("arsenalCostTXA", 3, 0, 200, 1, fa
 definitions.Insert(new BCMM_SettingDefinition("arsenalCostVascularAccess", 3, 0, 200, 1, false));
 definitions.Insert(new BCMM_SettingDefinition("maskOffsetRight", 0, -0.3, 0.3, 0.005, false));
 definitions.Insert(new BCMM_SettingDefinition("maskOffsetUp", -0.05, -0.3, 0.3, 0.005, false));
-definitions.Insert(new BCMM_SettingDefinition("maskOffsetForward", 0.13, -0.2, 0.4, 0.005, false));
+definitions.Insert(new BCMM_SettingDefinition("maskOffsetForward", 0.15, -0.2, 0.4, 0.005, false));
 definitions.Insert(new BCMM_SettingDefinition("maskScale", 1, 0.3, 2.5, 0.05, false));
 definitions.Insert(new BCMM_SettingDefinition("maskYawDegrees", 0, -180, 180, 1, false));
 definitions.Insert(new BCMM_SettingDefinition("maskPitchDegrees", 90, -180, 180, 1, false));

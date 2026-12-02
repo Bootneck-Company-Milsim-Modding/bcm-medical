@@ -13,6 +13,14 @@ class BCMM_StretcherArea : LoadoutAreaType {}
 [BaseContainerProps()]
 class BCMM_BodyBagArea : LoadoutAreaType {}
 
+[EntityEditorProps(category: "GameScripted/Gadgets", description: "Inventory-only empty body bag")]
+class BCMM_BodyBagGadgetComponentClass : SCR_GadgetComponentClass {}
+class BCMM_BodyBagGadgetComponent : SCR_GadgetComponent
+{
+ override EGadgetType GetType() { return EGadgetType.SPECIALIST_ITEM; }
+ override bool IsVisibleEquipped() { return false; }
+}
+
 [EntityEditorProps(category: "GameScripted/Gadgets", description: "Visible folded stretcher equipment")]
 class BCMM_StretcherGadgetComponentClass : SCR_GadgetComponentClass {}
 class BCMM_StretcherGadgetComponent : SCR_GadgetComponent

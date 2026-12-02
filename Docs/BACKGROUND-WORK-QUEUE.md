@@ -1,7 +1,11 @@
-# BCM Medical current work state — 30 November 2026
+# BCM Medical current work state — 2 December 2026
 
-The owner published 0.0.12. [Published release record](PUBLISHED-0.0.12-20261130.md) is the current release state; [roadmap](ROADMAP.md) holds remaining acceptance/provenance work. The Git source checkpoint records the published build, updated documentation and cleanup.
+The owner published 0.0.12. The [published release record](PUBLISHED-0.0.12-20261130.md) remains the historical release state. [Current acceptance and presentation](ACCEPTANCE-AND-PRESENTATION-20261202.md) records the owner's successful player checks, local visibility/fit fixes and deferred operation testing.
 
-No automated test campaign or publishing job is scheduled. The isolated publisher-inspection Workbench may remain open for the user; no agent upload was made. Temporary dedicated-server/duplicate SteamCMD installs were retired; diagnostics and evidence remain external. Do not restore QA into the addon or restart historical AI/stretcher experiments.
+Standing owner instruction: keep Git up to date after medical work and clean obsolete local mod output. Preserve editable sources, release evidence and contributor records. Never upload to Workshop automatically. No recurring test or publishing job is scheduled.
 
-[Queue history](History/BACKGROUND-WORK-QUEUE-PRE-20261130.md) is historical, not active instructions. Keep the normal main project and GUID unchanged.
+Diagnostic profiles, screenshots and tooling stay external. Temporary dedicated-server/duplicate SteamCMD installs were retired; restore only if needed for appropriate future validation. Do not restart historical AI/stretcher experiments. Keep the normal main project path and GUID unchanged.
+
+[Queue history](History/BACKGROUND-WORK-QUEUE-PRE-20261130.md) is historical, not active instructions.
+
+Retired compatibility-addon QA directories (.checks, .dedicated, .publish and .reference) were moved to the external legacy-acecompat-20261202 archive with file hashes preserved; its source and untracked documents were left intact.

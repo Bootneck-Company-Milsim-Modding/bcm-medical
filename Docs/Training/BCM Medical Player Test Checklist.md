@@ -816,7 +816,7 @@ Controls marked * belong to shelved stretcher carrying. Keep those features off;
 | Show applied oxygen mask (`equipmentVisualOxygenEnabled`) | On | OXY | Not tested |
 | Mask right offset (m) (`maskOffsetRight`) | 0 | OXY | Not tested |
 | Mask up offset (m) (`maskOffsetUp`) | -0.05 | OXY | Not tested |
-| Mask forward offset (m) (`maskOffsetForward`) | 0.13 | OXY | Not tested |
+| Mask forward offset (m) (`maskOffsetForward`) | 0.15 | OXY | Not tested |
 | Mask scale (`maskScale`) | 1.0 | OXY | Not tested |
 | Mask yaw adjustment (`maskYawDegrees`) | 0 | OXY | Not tested |
 | Mask pitch adjustment (`maskPitchDegrees`) | 90 | OXY | Not tested |

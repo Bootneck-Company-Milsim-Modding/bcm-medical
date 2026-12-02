@@ -1,7 +1,7 @@
 GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
  ID "6AB4B3F3FD217006"
  components {
-
+  BCMM_BodyBagGadgetComponent "{67BC110000000006}" { m_bCanBeHeld 0 m_fClothesOffsetStrength 0 }
   BaseLoadoutClothComponent "{67BC110000000005}" { AreaType BCMM_BodyBagArea {} }
   BCMM_EmptyBagComponent "{0A446814FF193440}" {
   }
@@ -31,6 +31,7 @@ GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
   }
   MeshObject "{A8DDA767AF0E0FA7}" {
    Object "{A1C4A7A298BC4276}Assets/Medical/FoldedBodyBag/BCMM_FoldedBodyBag.xob"
+   InheritVisibility 1
   }
   RigidBody "{C83410D6ED3C2D9B}" {
    Mass 1

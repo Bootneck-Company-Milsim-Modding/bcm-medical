@@ -92,3 +92,5 @@ Author/contributor access is now confirmed. The [publisher reinspection](PUBLISH
 ## Post-publication reconciliation
 
 The actual publisher bundle is now preserved and verified, closing the earlier local manifest/size evidence gap. The manifest lists APL-ND, not the prepared custom licence. Both community providers are credited in the 4,230-character description. See [published record](PUBLISHED-0.0.12-20261130.md) for exact sizes, cleanup and remaining limits.
+
+Current follow-up: [2 December owner acceptance and presentation review](ACCEPTANCE-AND-PRESENTATION-20261202.md) records successful owner-tested H/Escape, CPR and bag interactions. Earlier automated observations above remain historical. Operation testing is deferred by the owner; current asset evidence is accepted without changing third-party terms.
