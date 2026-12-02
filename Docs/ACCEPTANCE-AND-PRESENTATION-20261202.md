@@ -24,3 +24,5 @@ All screenshot evidence and diagnostic fixtures remain outside the addon. Assert
 Published 0.0.12 remains the verified 30 November release. The owner plans to publish the equipped-body-bag visibility fix; no new upload is claimed here. The mask-fit adjustment is a subsequent local change for the next owner-controlled upload. The historical published PAK is not the current source snapshot.
 
 Real authenticated account qualification/lives, reconnects, intended mission and full addon combination, longer sessions and operation-scale behaviour are deferred by the owner to actual milsim operations in the coming weeks. Old-save bag-storage migration and controller/console acceptance remain unverified. Local validation is substantially complete within its recorded scope; these deployment checks remain open.
+
+Follow-up: [BVM inclusion and face-fit correction](BVM-PRESENTATION-20261202.md) records the subsequent BVM review. The deeper oxygen-mask prototype was rejected and the original source/compiled files restored with hash verification; the shallow-mask limitation above remains open.

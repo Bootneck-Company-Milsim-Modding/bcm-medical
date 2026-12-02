@@ -238,7 +238,8 @@ class BCMM_AppliedVisuals
   // Rotate from the prop rig to its fitted face orientation, keeping the exported contact point fixed.
   vector rimUp = BCMM_GripMath.Unit(head[1] + head[2] * 0.12);
   vector rimOut = BCMM_GripMath.Unit(head[2] - head[1] * 0.12);
-  contact += head[1] * 0.057 - head[2] * 0.005;
+  // Centre the narrow mask apex over the nasal bridge rather than below the nose.
+  contact += head[1] * 0.087 + head[2] * 0.015;
   vector origin = contact + rimUp * 0.121 + rimOut * 0.094;
   vector side = -head[0];
   float setGrip = BVMApproachSeconds(duration);
