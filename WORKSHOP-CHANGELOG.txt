@@ -3,7 +3,7 @@ BCM Medical — unreleased fix — 2 December 2026
 - Empty body bags are invisible when equipped in their dedicated character slot and no longer attach visibly to the back.
 - Dropped body bags remain visible and usable; the folded stretcher retains its visible attachment.
 - Raised the deployed BVM mask to cover both the nose and mouth, with its narrow end over the nasal bridge.
-- Improved the default oxygen-mask face clearance to prevent nose clipping on reviewed base-game faces. Existing saved custom offsets are preserved.
+- Rebuilt the ordinary oxygen-mask cup with the open rim facing the character and the dome pointing outward; improved nose/mouth fit and clear-plastic presentation. Existing saved custom offsets are preserved.
 
 BCM Medical — 0.0.12 — published 30 November 2026
 

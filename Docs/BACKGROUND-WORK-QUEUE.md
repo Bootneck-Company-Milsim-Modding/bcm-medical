@@ -9,3 +9,5 @@ Diagnostic profiles, screenshots and tooling stay external. Temporary dedicated-
 [Queue history](History/BACKGROUND-WORK-QUEUE-PRE-20261130.md) is historical, not active instructions.
 
 Retired compatibility-addon QA directories (.checks, .dedicated, .publish and .reference) were moved to the external legacy-acecompat-20261202 archive with file hashes preserved; its source and untracked documents were left intact.
+
+Current update candidate and frozen PAK hash: [2 December oxygen-mask/update handoff](OXYGEN-MASK-UPDATE-20261202.md). Preserve the external packed evidence when cleaning temporary files.

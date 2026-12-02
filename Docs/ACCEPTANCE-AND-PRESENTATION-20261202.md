@@ -26,3 +26,5 @@ Published 0.0.12 remains the verified 30 November release. The owner plans to pu
 Real authenticated account qualification/lives, reconnects, intended mission and full addon combination, longer sessions and operation-scale behaviour are deferred by the owner to actual milsim operations in the coming weeks. Old-save bag-storage migration and controller/console acceptance remain unverified. Local validation is substantially complete within its recorded scope; these deployment checks remain open.
 
 Follow-up: [BVM inclusion and face-fit correction](BVM-PRESENTATION-20261202.md) records the subsequent BVM review. The deeper oxygen-mask prototype was rejected and the original source/compiled files restored with hash verification; the shallow-mask limitation above remains open.
+
+Latest accepted revision: [oxygen-mask refinement and update handoff](OXYGEN-MASK-UPDATE-20261202.md) supersedes the earlier shallow-cup limitation for the reviewed base-game faces. It records the corrected facing, fit, packed checks and candidate hash.

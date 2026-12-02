@@ -9,3 +9,5 @@ The owner published 0.0.12 on 30 November 2026. The [published release record](P
 5. Keep Git committed and pushed after completed medical work, and keep temporary validation output outside all addons. Restore a matching isolated dedicated server only when a change actually requires those checks.
 
 The equipped-body-bag visibility fix and oxygen-mask default fit adjustment are local changes pending an owner-controlled upload. Do not publish automatically. Two-person stretcher carrying remains shelved and autonomous medical AI remains removed. [Historical roadmap](History/ROADMAP-PRE-20261130.md) and [validation history](RELEASE-STATUS-20261130.md) remain reference records.
+
+Latest prepared candidate: [oxygen-mask refinement and update handoff](OXYGEN-MASK-UPDATE-20261202.md). Corrected BVM and ordinary oxygen-mask fit, plus invisible equipped body bags, are validated locally and in the packed addon; Workshop submission remains owner-controlled.

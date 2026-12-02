@@ -1,0 +1,4 @@
+- Empty body bags stay invisible in their character slot; dropped bags remain visible.
+- Corrected deployed PocketBVM mask placement over both nose and mouth.
+- Rebuilt the ordinary oxygen-mask cup with the open rim toward the face and a clear outward dome.
+- Updated acceptance records, attribution and focused packed-build validation.

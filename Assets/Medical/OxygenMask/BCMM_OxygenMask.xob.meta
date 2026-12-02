@@ -5,11 +5,7 @@ MetaFileClass {
    MaterialAssigns {
     MaterialAssignClass "{6AB693BBFE1B8965}" {
      SourceMaterial "BCMM_OxygenMask_M0"
-     AssignedMaterial "{16BDBD5F7B6206C4}Assets/Medical/OxygenMask/Data/OxygenMask_0.emat"
-    }
-    MaterialAssignClass "{6AB693BBFE1B894E}" {
-     SourceMaterial "BCMM_OxygenMask_M1"
-     AssignedMaterial "{FFD49E8195F0B6E8}Assets/Medical/OxygenMask/Data/OxygenMask_1.emat"
+     AssignedMaterial "{9283D847D77A4D55}Assets/Medical/OxygenMask/Data/BCMM_ClearOxygenCup.emat"
     }
     MaterialAssignClass "{6AB693BBFE1B8947}" {
      SourceMaterial "BCMM_OxygenMask_M2"
@@ -31,7 +27,7 @@ MetaFileClass {
    }
    ApplicationVendor "Blender Foundation"
    ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "4.5.9 LTS"
+   ApplicationVersion "5.3.0"
   }
   FBXResourceClass HEADLESS : PC {
   }

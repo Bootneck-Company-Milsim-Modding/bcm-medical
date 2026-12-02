@@ -1,0 +1,57 @@
+# BCM Medical
+
+BCM Medical is a standalone combat medical and casualty-recovery system for Arma Reforger, with only the base game required.
+
+## Special thanks
+Special recognition to community members **Tarpley**, who provided the chest seal and BVM assets, and **Vamp**, who provided the FAST IO assets. Thank you both for your contributions to BCM Medical.
+
+## Medical care
+- External/internal bleeding, dressing wear, suturing and projectile extraction.
+- Fractures, splints, airway care and side-specific chest treatment.
+- CPR, AED, finite oxygen and retained monitoring equipment.
+- Morphine, fentanyl, epinephrine, naloxone, TXA and paracetamol.
+- Finite whole-blood/plasma bags in 500 mL and 1 L sizes, saline, independent IV lines and FAST IO.
+- Configurable CCP treatment stretchers and medical facilities.
+
+## Training, transport and recovery
+- Guided medical training and a five-case Medical Examination Board.
+- Successful qualification restores the BCM medic role on reconnect/loadout changes.
+- Carry/drag preserves the actual casualty and injuries; conscious players consent.
+- Inventory sling supports unconscious long-gun retention.
+- Sealed body bags support dragging, vehicle cargo, burial and returning remains.
+- Recover wanted equipment BEFORE bagging: completed bagging deletes remaining casualty gear. Filled bags have no Search action.
+- Configurable Limited Lives deployment allowances and Game Master controls.
+
+## Configuration and test status
+285 saved settings (schema 37), including BCM Admin controls for full Game Masters. Players may treat NPC casualties; autonomous medical AI and two-person stretcher carrying are not included.
+
+Targets Reforger 1.9.0.42. H/Escape, CPR and bag interactions have passed owner testing. The latest mask/body-bag fixes passed focused local and packed-addon checks, alongside the recorded earlier clinical and loopback validation. Real-account qualification/lives, reconnects, the full mission/mod stack and longer operations remain for field testing.
+
+## Original BCM licence
+Original BCM-owned code/assets: gameplay use is allowed; reuse, forks, reuploads, extraction for reuse or redistribution require prior written permission from the relevant BCM rights holder. Third-party terms and previous valid licence grants remain in force. No manufacturer or Bohemia endorsement is implied. The complete BCM licence and THIRD-PARTY-NOTICES must be made available with the release; source files alone are not proof that Workshop users receive them.
+
+## Third-party attribution
+Main AED: “IPAD SP1 Automated External Defibrillator – AED”, R3D Reality, CC BY 4.0.
+https://sketchfab.com/3d-models/ipad-sp1-automated-external-defibrillator-aed-faff5cbba8734373bed35e00291bf9a1
+
+GenericInjector and Naloxone/NCD/TXA variants: “Autoinjector”, Milch Frische, CC BY 4.0.
+https://sketchfab.com/3d-models/autoinjector-e426b178833847919a1ba24381d0066b
+
+Oxygen mask: “Oxygen Mask”, elouisetrewartha, CC BY-NC 4.0.
+https://sketchfab.com/3d-models/oxygen-mask-1614f4e9974c4789a0b09865d3b4a7f3
+
+CC terms/disclaimers:
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by-nc/4.0/
+BCM modifications: scale/pivot, collision, LOD/material/texture conversion, attachment, an original contoured oxygen-mask cup/clear material and injector cap recolours. Original authors do not endorse BCM Medical.
+
+Bohemia Interactive Arma Reforger Samples supplied the reference rig for sample-derived casualty/CPR work. APL attribution, noncommercial and Arma-only conditions remain applicable to covered portions:
+https://github.com/BohemiaInteractive/Arma-Reforger-Samples
+https://www.bohemia.net/en/licenses/arma-public-license
+
+Purchased donor credits include epicvrassets (AED pads), MKM-3D (splint/surgery/suture pouches), Asset-World (older BVM), adjeialbert26 (suction), cedgeproductions (Cannula purchase; exact supplied-file mapping pending), iQeno (later blood-bag donor) and karimghahramanpour (staged instrument donor; current Editorial listing not cleared for game redistribution). Other selected donor origins remain unresolved. None is relicensed as wholly BCM-owned.
+
+## Tactical Bootneck
+YouTube: https://youtube.com/@TacticalBootneck
+Twitch: https://www.twitch.tv/tacticalbootneck
+Community: https://bootneckinc.com/discord
